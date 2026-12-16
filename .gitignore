@@ -1,0 +1,25 @@
+
+# Simulation outputs
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+
+# Compiled files
+*.vvp
+*.out
+obj_dir/
+work/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Editor settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
