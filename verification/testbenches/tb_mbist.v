@@ -3,9 +3,9 @@
 
 module tb_mbist;
 
-    // -----------------------------------------
+    // ------------------------------------------------
     // TESTBENCH SIGNALS
-    // -----------------------------------------
+    // ------------------------------------------------
 
     reg clk;
     reg rst;
@@ -23,16 +23,22 @@ module tb_mbist;
     wire fail;
 
     integer i;
-    integer error_count;
 
-    // -----------------------------------------
+    integer write_count;
+    integer read_count;
+
+    integer count_00;
+    integer count_FF;
+    integer count_AA;
+    integer count_55;
+
+    // ------------------------------------------------
     // MBIST CONTROLLER INSTANTIATION
-    // -----------------------------------------
+    // ------------------------------------------------
 
     mbist_controller #(
         .ADDR_WIDTH(8),
-        .DATA_WIDTH(8),
-        .TEST_PATTERN(8'hAA)
+        .DATA_WIDTH(8)
     ) dut_controller (
 
         .clk(clk),
@@ -51,143 +57,196 @@ module tb_mbist;
         .fail(fail)
     );
 
-    // -----------------------------------------
+    // ------------------------------------------------
     // SRAM INSTANTIATION
-    // -----------------------------------------
+    // ------------------------------------------------
 
     sram_256x8 dut_sram (
 
         .clk(clk),
         .we(sram_we),
         .re(sram_re),
-
         .addr(sram_addr),
         .din(sram_din),
-
         .dout(sram_dout)
     );
 
-    // -----------------------------------------
+    // ------------------------------------------------
     // CLOCK GENERATION
     // 10 ns clock period
-    // -----------------------------------------
+    // ------------------------------------------------
 
-    initial begin
-        clk = 1'b0;
-        forever #5 clk = ~clk;
+    always #5 clk = ~clk;
+
+    // ------------------------------------------------
+    // OPERATION COUNTERS
+    // ------------------------------------------------
+
+    always @(posedge clk) begin
+
+        if (!rst) begin
+
+            if (sram_we) begin
+
+                write_count = write_count + 1;
+
+                case (sram_din)
+
+                    8'h00: count_00 = count_00 + 1;
+                    8'hFF: count_FF = count_FF + 1;
+                    8'hAA: count_AA = count_AA + 1;
+                    8'h55: count_55 = count_55 + 1;
+
+                endcase
+
+            end
+
+            if (sram_re)
+                read_count = read_count + 1;
+
+        end
+
     end
 
-    // -----------------------------------------
+    // ------------------------------------------------
     // MAIN TEST SEQUENCE
-    // -----------------------------------------
+    // ------------------------------------------------
 
     initial begin
 
-        // Initialize inputs
-        rst = 1'b1;
-        start = 1'b0;
-        error_count = 0;
+        // Initialize signals
 
-        $display("");
+        clk = 0;
+        rst = 1;
+        start = 0;
+
+        write_count = 0;
+        read_count = 0;
+
+        count_00 = 0;
+        count_FF = 0;
+        count_AA = 0;
+        count_55 = 0;
+
         $display("====================================");
-        $display("       SRAM MBIST VERIFICATION");
+        $display("     MULTI-PATTERN SRAM MBIST");
         $display("====================================");
 
         // Apply reset
+
         #20;
-        rst = 1'b0;
+        rst = 0;
 
         // Start MBIST
-        #10;
-        start = 1'b1;
 
         #10;
-        start = 1'b0;
+        start = 1;
+
+        #10;
+        start = 0;
 
         $display("MBIST started.");
 
-        // Wait for completion
+        // Wait for completion or failure
+
         wait(done || fail);
 
         #1;
 
-        // ---------------------------------
-        // CHECK MBIST STATUS
-        // ---------------------------------
+        // --------------------------------------------
+        // CHECK FAILURE STATUS
+        // --------------------------------------------
 
         if (fail) begin
 
-            $display("MBIST CONTROLLER RESULT: FAIL");
-            $display("Failure address: %0d", sram_addr);
-
+            $display("------------------------------------");
+            $display("MBIST STATUS: FAIL");
+            $display("Mismatch detected.");
+            $display("Address: %h", sram_addr);
+            $display("Expected pattern: %h", sram_din);
+            $display("Actual data: %h", sram_dout);
             $display("FINAL RESULT: FAIL");
 
             $finish;
 
         end
 
-        // ---------------------------------
-        // VERIFY ALL MEMORY LOCATIONS
-        // ---------------------------------
+        // --------------------------------------------
+        // CHECK OPERATION COUNTS
+        // --------------------------------------------
 
-        if (done) begin
+        $display("------------------------------------");
+        $display("MBIST completed.");
+        $display("Checking operation counts...");
 
-            $display("MBIST controller completed.");
-            $display("Checking all 256 SRAM locations...");
+        $display("Total writes: %0d", write_count);
+        $display("Total reads : %0d", read_count);
 
-            for (i = 0; i < 256; i = i + 1) begin
+        $display("Pattern 00 writes: %0d", count_00);
+        $display("Pattern FF writes: %0d", count_FF);
+        $display("Pattern AA writes: %0d", count_AA);
+        $display("Pattern 55 writes: %0d", count_55);
 
-                if (dut_sram.mem[i] !== 8'hAA) begin
+        if (write_count != 1024 ||
+            read_count != 1024 ||
+            count_00 != 256 ||
+            count_FF != 256 ||
+            count_AA != 256 ||
+            count_55 != 256) begin
 
-                    error_count = error_count + 1;
+            $display("ERROR: Incorrect operation counts.");
+            $display("FINAL RESULT: FAIL");
 
-                    $display(
-                        "ERROR: Address %0d, Expected AA, Actual %h",
-                        i,
-                        dut_sram.mem[i]
-                    );
+            $finish;
 
-                end
+        end
 
-            end
+        // --------------------------------------------
+        // VERIFY FINAL SRAM CONTENTS
+        // --------------------------------------------
 
-            // ---------------------------------
-            // FINAL RESULT
-            // ---------------------------------
+        $display("------------------------------------");
+        $display("Checking all 256 SRAM locations...");
 
-            if (error_count == 0) begin
+        for (i = 0; i < 256; i = i + 1) begin
 
-                $display("------------------------------------");
-                $display("All 256 memory locations verified.");
-                $display("MBIST STATUS: PASS");
-                $display("FINAL RESULT: PASS");
-                $display("------------------------------------");
+            if (dut_sram.mem[i] !== 8'h55) begin
 
-            end
+                $display("ERROR at address %0d", i);
+                $display("Expected: 55");
+                $display("Actual: %h", dut_sram.mem[i]);
 
-            else begin
-
-                $display("------------------------------------");
-                $display("Total errors: %0d", error_count);
                 $display("FINAL RESULT: FAIL");
-                $display("------------------------------------");
+
+                $finish;
 
             end
 
         end
+
+        // --------------------------------------------
+        // FINAL RESULT
+        // --------------------------------------------
+
+        $display("------------------------------------");
+        $display("All 256 SRAM locations verified.");
+        $display("All four patterns completed.");
+        $display("MBIST STATUS: PASS");
+        $display("FINAL RESULT: PASS");
+        $display("====================================");
 
         #20;
         $finish;
 
     end
 
-    // -----------------------------------------
+    // ------------------------------------------------
     // SIMULATION TIMEOUT
-    // -----------------------------------------
+    // ------------------------------------------------
 
     initial begin
 
-        #30000;
+        #1000000;
 
         $display("ERROR: Simulation timeout!");
         $finish;

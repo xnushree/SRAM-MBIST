@@ -3,8 +3,7 @@
 
 module mbist_controller #(
     parameter ADDR_WIDTH = 8,
-    parameter DATA_WIDTH = 8,
-    parameter [DATA_WIDTH-1:0] TEST_PATTERN = 8'hAA
+    parameter DATA_WIDTH = 8
 )(
     input wire clk,
     input wire rst,
@@ -28,23 +27,29 @@ module mbist_controller #(
     // FSM STATE DEFINITIONS
     // ------------------------------------------------
 
-    localparam IDLE    = 3'b000;
-    localparam INIT    = 3'b001;
-    localparam WRITE   = 3'b010;
-    localparam READ    = 3'b011;
-    localparam COMPARE = 3'b100;
-    localparam NEXT    = 3'b101;
-    localparam DONE    = 3'b110;
-    localparam FAIL    = 3'b111;
+    localparam IDLE         = 4'b0000;
+    localparam INIT         = 4'b0001;
+    localparam WRITE        = 4'b0010;
+    localparam READ         = 4'b0011;
+    localparam COMPARE      = 4'b0100;
+    localparam NEXT_ADDRESS = 4'b0101;
+    localparam NEXT_PATTERN = 4'b0110;
+    localparam DONE         = 4'b0111;
+    localparam FAIL         = 4'b1000;
 
     // ------------------------------------------------
     // INTERNAL REGISTERS
     // ------------------------------------------------
 
-    reg [2:0] state;
-    reg [2:0] next_state;
+    reg [3:0] state;
+    reg [3:0] next_state;
 
     reg [ADDR_WIDTH-1:0] address_counter;
+
+    // Four patterns: 00, FF, AA, 55
+    reg [1:0] pattern_index;
+
+    reg [DATA_WIDTH-1:0] current_pattern;
 
     // ------------------------------------------------
     // SEQUENTIAL LOGIC
@@ -55,6 +60,7 @@ module mbist_controller #(
         if (rst) begin
             state           <= IDLE;
             address_counter <= {ADDR_WIDTH{1'b0}};
+            pattern_index   <= 2'b00;
         end
 
         else begin
@@ -65,20 +71,52 @@ module mbist_controller #(
 
                 INIT: begin
                     address_counter <= {ADDR_WIDTH{1'b0}};
+                    pattern_index   <= 2'b00;
                 end
 
-                NEXT: begin
+                NEXT_ADDRESS: begin
+
                     if (address_counter != {ADDR_WIDTH{1'b1}})
                         address_counter <= address_counter + 1'b1;
+
+                end
+
+                NEXT_PATTERN: begin
+
+                    if (pattern_index != 2'b11) begin
+                        pattern_index   <= pattern_index + 1'b1;
+                        address_counter <= {ADDR_WIDTH{1'b0}};
+                    end
+
                 end
 
                 default: begin
                     address_counter <= address_counter;
+                    pattern_index   <= pattern_index;
                 end
 
             endcase
 
         end
+    end
+
+    // ------------------------------------------------
+    // PATTERN SELECTION LOGIC
+    // ------------------------------------------------
+
+    always @(*) begin
+
+        case (pattern_index)
+
+            2'b00: current_pattern = 8'h00;
+            2'b01: current_pattern = 8'hFF;
+            2'b10: current_pattern = 8'hAA;
+            2'b11: current_pattern = 8'h55;
+
+            default: current_pattern = 8'h00;
+
+        endcase
+
     end
 
     // ------------------------------------------------
@@ -109,17 +147,30 @@ module mbist_controller #(
             end
 
             COMPARE: begin
-                if (sram_dout !== TEST_PATTERN)
+
+                if (sram_dout !== current_pattern)
                     next_state = FAIL;
                 else
-                    next_state = NEXT;
+                    next_state = NEXT_ADDRESS;
+
             end
 
-            NEXT: begin
+            NEXT_ADDRESS: begin
+
                 if (address_counter == {ADDR_WIDTH{1'b1}})
+                    next_state = NEXT_PATTERN;
+                else
+                    next_state = WRITE;
+
+            end
+
+            NEXT_PATTERN: begin
+
+                if (pattern_index == 2'b11)
                     next_state = DONE;
                 else
                     next_state = WRITE;
+
             end
 
             DONE: begin
@@ -147,7 +198,7 @@ module mbist_controller #(
         sram_we   = 1'b0;
         sram_re   = 1'b0;
         sram_addr = address_counter;
-        sram_din  = TEST_PATTERN;
+        sram_din  = current_pattern;
 
         case (state)
 
