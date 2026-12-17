@@ -119,21 +119,26 @@ No false-positive failure was observed in this control experiment.
 
 The two experiments demonstrate that the implemented MBIST controller can detect the tested stuck-at fault and complete testing successfully in the fault-free configuration.
 
+
 ## 5. Verification Evidence
 
-The following simulation evidence is maintained in the repository:
+The following simulation evidence is maintained in the repository.
 
-**Fault injection:**
-- `results/fault_tests_pass.png`
-- `results/fault-tb-waveform.png`
-- `results/tb_mbist_fault_behav.wcfg`
+### 5.1 Fault Injection Experiment
 
-**Fault-free control:**
-- `results/fault_free_tests_pass.png`
-- `results/fault-free-tb-waveform.png`
-- `results/tb_mbist_fault_free_behav.wcfg`
+- **Testbench verification PASS screenshot (expected MBIST failure detected):** `results/test_pass/fault_tests_pass.png`
+- **Waveform screenshot:** `results/waveform/fault-tb-waveform.png`
+- **Waveform configuration:** `results/waveform_configuration/tb_mbist_fault_behav.wcfg`
+
+### 5.2 Fault-Free Control Experiment
+
+- **Simulation PASS screenshot:** `results/test_pass/fault_free_tests_pass.png`
+- **Waveform screenshot:** `results/waveform/fault-free-tb-waveform.png`
+- **Waveform configuration:** `results/waveform_configuration/tb_mbist_fault_free_behav.wcfg`
 
 The Tcl Console screenshots provide numerical simulation results, while the waveform screenshots provide visual evidence of the corresponding signal behaviour.
+
+The `.wcfg` files preserve the waveform configurations used in Vivado 2025.1 for reproducibility.
 
 ## 6. Current Limitations
 
