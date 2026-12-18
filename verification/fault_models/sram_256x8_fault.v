@@ -5,7 +5,11 @@ module sram_256x8_fault #(
 
     parameter FAULT_ENABLE = 1,
     parameter [7:0] FAULT_ADDR = 8'd42,
-    parameter integer FAULT_BIT = 0
+    parameter integer FAULT_BIT = 0,
+
+    // 0 = Stuck-at-0
+    // 1 = Stuck-at-1
+    parameter integer FAULT_TYPE = 0
 
 )(
 
@@ -23,9 +27,9 @@ module sram_256x8_fault #(
     // SRAM storage
     reg [7:0] mem [0:255];
 
-    // Mask for stuck-at-0 fault
+    // Selected faulty bit
     localparam [7:0] FAULT_MASK =
-        ~(8'b00000001 << FAULT_BIT);
+        (8'b00000001 << FAULT_BIT);
 
     always @(posedge clk) begin
 
@@ -33,8 +37,24 @@ module sram_256x8_fault #(
 
             if (FAULT_ENABLE && addr == FAULT_ADDR) begin
 
-                // Selected bit permanently stuck at 0
-                mem[addr] <= din & FAULT_MASK;
+                case (FAULT_TYPE)
+
+                    // Stuck-at-0
+                    0: begin
+                        mem[addr] <= din & ~FAULT_MASK;
+                    end
+
+                    // Stuck-at-1
+                    1: begin
+                        mem[addr] <= din | FAULT_MASK;
+                    end
+
+                    // Invalid fault type: normal write
+                    default: begin
+                        mem[addr] <= din;
+                    end
+
+                endcase
 
             end
 
@@ -49,7 +69,7 @@ module sram_256x8_fault #(
 
         else if (re) begin
 
-            // Normal synchronous SRAM read
+            // Synchronous SRAM read
             dout <= mem[addr];
 
         end
