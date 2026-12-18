@@ -1,8 +1,8 @@
-# Stage 3: SRAM Fault Injection and Detection
+# SRAM Fault Injection and Detection
 
 ## 1. Overview
 
-Stage 3 introduces fault injection and detection capabilities into the existing 256 × 8 SRAM MBIST architecture.
+This document describes the fault-injection and detection capabilities implemented in the existing 256 × 8 SRAM MBIST architecture.
 
 The objective is to evaluate whether the MBIST controller can identify faulty memory behaviour by comparing expected test patterns against data read from SRAM.
 
@@ -17,9 +17,11 @@ The current implementation supports four fault types:
 
 A fault-free control experiment is also conducted to verify normal MBIST operation when fault injection is disabled.
 
+All experiments are performed using behavioral simulation in Xilinx Vivado 2025.1.
+
 ## 2. Architecture
 
-The Stage 3 verification architecture consists of three primary modules:
+The verification architecture consists of three primary modules:
 
 | Module | Description |
 |---|---|
@@ -51,7 +53,7 @@ The supported fault types are:
 
 The implemented model modifies stored data when a write operation targets the configured faulty address.
 
-For the experiments conducted in this stage, the fault address is 42 and the faulty bit is bit 0.
+For the experiments conducted, the fault address is 42 and the faulty bit is bit 0.
 
 ### 2.2 Stuck-at-0 Fault Model
 
@@ -123,7 +125,7 @@ When the controller attempts to write `AA` after the selected bit has previously
 
 The actual read value becomes `AB` instead of the expected `AA`.
 
-The MBIST controller detects the resulting mismatch and enters its FAIL state.
+The MBIST controller detects the resulting data mismatch and enters its FAIL state.
 
 ## 3. Experimental Methodology
 
@@ -374,33 +376,33 @@ However, the following limitations remain:
 - Only selected configurations of the four supported fault types have been experimentally evaluated.
 - The current fault model modifies stored data during write operations; it does not implement a comprehensive physical SRAM defect model.
 - The STR and STF models represent blocked transitions during writes rather than a time-dependent physical transition delay.
-- Coupling fault detection has not yet been implemented.
-- Address-decoder fault detection has not yet been implemented.
 - Comprehensive automated fault coverage evaluation has not yet been performed.
 - Fault diagnosis and classification have not yet been implemented.
 - Redundancy repair using spare rows has not yet been implemented.
+- March-based testing has not yet been implemented.
+- Synthesis-based area, timing and power evaluation has not yet been performed.
 
 The results must not be interpreted as complete SRAM fault coverage.
 
 ## 7. Next Development Objectives
 
-The next development milestone will extend the fault-injection framework and evaluate the MBIST architecture more comprehensively.
+The planned development objectives include:
 
-The planned objectives include:
-
-- Coupling fault modelling and detection.
-- Address-decoder fault modelling and detection.
-- Automated fault evaluation.
-- Fault coverage calculation.
+- Implementation of the March C- memory test algorithm.
+- Comparative evaluation of the existing four-pattern MBIST and March C- MBIST.
+- Development of a low-power MBIST architecture.
+- Automated fault evaluation and fault coverage calculation.
 - False-positive and false-negative evaluation.
 - Detection latency measurement.
 - Fault diagnosis and classification.
-- Redundancy repair using spare rows.
+- Redundancy repair using spare rows and address remapping.
+- Synthesis-based area and timing evaluation.
+- Switching activity analysis and power estimation.
 
-The resulting measurements will provide the foundation for evaluating the effectiveness and scalability of the proposed SRAM MBIST architecture.
+The resulting measurements will provide the foundation for evaluating the effectiveness, hardware overhead and scalability of the proposed SRAM MBIST architecture.
 
 ---
 
-**Stage 3 progress:** SA0, SA1, STR and STF fault injection experiments, along with the fault-free control experiment, successfully verified using behavioral simulation in Xilinx Vivado 2025.1.
+**Current implementation summary:** Four fault models (SA0, SA1, STR and STF) and one fault-free control experiment have been successfully verified using behavioral simulation in Xilinx Vivado 2025.1.
 
-**Note:** All numerical results in this document are based on recorded behavioral simulation outputs. No synthesis-based area, timing or power improvements are claimed at this stage.
+**Note:** All numerical results in this document are based on recorded behavioral simulation outputs. No synthesis-based area, timing or power improvements are claimed at this point.
