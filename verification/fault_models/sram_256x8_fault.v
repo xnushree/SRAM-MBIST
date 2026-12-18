@@ -9,6 +9,8 @@ module sram_256x8_fault #(
 
     // 0 = Stuck-at-0
     // 1 = Stuck-at-1
+    // 2 = Slow-to-Rise
+    // 3 = Slow-to-Fall
     parameter integer FAULT_TYPE = 0
 
 )(
@@ -47,6 +49,28 @@ module sram_256x8_fault #(
                     // Stuck-at-1
                     1: begin
                         mem[addr] <= din | FAULT_MASK;
+                    end
+
+                    // Slow-to-Rise: prevent 0 -> 1
+                    2: begin
+
+                        if (mem[addr][FAULT_BIT] == 1'b0 &&
+                            din[FAULT_BIT] == 1'b1)
+                            mem[addr] <= din & ~FAULT_MASK;
+                        else
+                            mem[addr] <= din;
+
+                    end
+
+                    // Slow-to-Fall: prevent 1 -> 0
+                    3: begin
+
+                        if (mem[addr][FAULT_BIT] == 1'b1 &&
+                            din[FAULT_BIT] == 1'b0)
+                            mem[addr] <= din | FAULT_MASK;
+                        else
+                            mem[addr] <= din;
+
                     end
 
                     // Invalid fault type: normal write
