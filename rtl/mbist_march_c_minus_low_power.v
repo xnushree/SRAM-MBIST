@@ -51,14 +51,69 @@ module mbist_march_c_minus_low_power (
     reg [4:0] state;
     reg [7:0] address;
 
-    // Retained SRAM input data
+    // =====================================================
+    // DATA ISOLATION
+    // =====================================================
+
     reg [7:0] din_hold;
 
-    // SRAM connections
     assign addr = address;
     assign din  = din_hold;
 
-    // SRAM control signals
+    // =====================================================
+    // SWITCHING ACTIVITY MONITORING REGISTERS
+    // =====================================================
+
+    // Previous sampled signal values
+    reg [7:0] prev_addr;
+    reg [7:0] prev_din;
+    reg [7:0] prev_dout;
+
+    reg prev_we;
+    reg prev_re;
+
+    // Indicates whether a valid read result has been sampled
+    reg prev_dout_valid;
+
+    // Individual transition counters
+    reg [15:0] addr_transition_count;
+    reg [15:0] din_transition_count;
+    reg [15:0] dout_transition_count;
+    reg [15:0] we_transition_count;
+    reg [15:0] re_transition_count;
+
+    // Combined transition counter
+    reg [31:0] total_transition_count;
+
+    // =====================================================
+    // FUNCTION: COUNT BIT TRANSITIONS
+    // =====================================================
+
+    function [3:0] count_bit_transitions;
+
+        input [7:0] value;
+        integer bit_index;
+
+        begin
+
+            count_bit_transitions = 4'd0;
+
+            for (bit_index = 0; bit_index < 8;
+                 bit_index = bit_index + 1) begin
+
+                count_bit_transitions =
+                    count_bit_transitions + value[bit_index];
+
+            end
+
+        end
+
+    endfunction
+
+    // =====================================================
+    // SRAM CONTROL SIGNALS
+    // =====================================================
+
     always @(*) begin
 
         we = 1'b0;
@@ -71,7 +126,9 @@ module mbist_march_c_minus_low_power (
             M2_WRITE,
             M3_WRITE,
             M4_WRITE: begin
+
                 we = 1'b1;
+
             end
 
             M1_READ,
@@ -79,19 +136,26 @@ module mbist_march_c_minus_low_power (
             M3_READ,
             M4_READ,
             M5_READ: begin
+
                 re = 1'b1;
+
             end
 
             default: begin
+
                 we = 1'b0;
                 re = 1'b0;
+
             end
 
         endcase
 
     end
 
-    // Retain data and prepare the next March write value
+    // =====================================================
+    // DATA ISOLATION CONTROL
+    // =====================================================
+
     always @(posedge clk) begin
 
         if (reset) begin
@@ -106,16 +170,22 @@ module mbist_march_c_minus_low_power (
 
                 M1_COMPARE,
                 M3_COMPARE: begin
+
                     din_hold <= 8'hFF;
+
                 end
 
                 M2_COMPARE,
                 M4_COMPARE: begin
+
                     din_hold <= 8'h00;
+
                 end
 
                 default: begin
+
                     din_hold <= din_hold;
+
                 end
 
             endcase
@@ -124,18 +194,135 @@ module mbist_march_c_minus_low_power (
 
     end
 
-    // March C- FSM
+    // =====================================================
+    // SWITCHING ACTIVITY MONITORING
+    // =====================================================
+
     always @(posedge clk) begin
 
         if (reset) begin
 
-            state           <= IDLE;
-            address         <= 8'd0;
+            // Reset previous sampled values
+            prev_addr <= 8'h00;
+            prev_din  <= 8'h00;
+            prev_dout <= 8'h00;
 
-            done            <= 1'b0;
-            fail            <= 1'b0;
+            prev_we <= 1'b0;
+            prev_re <= 1'b0;
 
-            error_count     <= 11'd0;
+            prev_dout_valid <= 1'b0;
+
+            // Reset individual counters
+            addr_transition_count <= 16'd0;
+            din_transition_count  <= 16'd0;
+            dout_transition_count <= 16'd0;
+
+            we_transition_count <= 16'd0;
+            re_transition_count <= 16'd0;
+
+            // Reset total counter
+            total_transition_count <= 32'd0;
+
+        end
+
+        else if ((state == IDLE) && start) begin
+
+            // Initialize measurement reference values
+            prev_addr <= addr;
+            prev_din  <= din;
+
+            prev_dout <= 8'h00;
+
+            prev_we <= we;
+            prev_re <= re;
+
+            prev_dout_valid <= 1'b0;
+
+            // Start fresh activity measurement
+            addr_transition_count <= 16'd0;
+            din_transition_count  <= 16'd0;
+            dout_transition_count <= 16'd0;
+
+            we_transition_count <= 16'd0;
+            re_transition_count <= 16'd0;
+
+            total_transition_count <= 32'd0;
+
+        end
+
+        else begin
+
+            // Address bus transitions
+            addr_transition_count <=
+                addr_transition_count +
+                count_bit_transitions(addr ^ prev_addr);
+
+            // Input data bus transitions
+            din_transition_count <=
+                din_transition_count +
+                count_bit_transitions(din ^ prev_din);
+
+            // Output data bus transitions
+            // Count only after a preceding read cycle
+            if (prev_re) begin
+
+                if (prev_dout_valid) begin
+
+                    dout_transition_count <=
+                        dout_transition_count +
+                        count_bit_transitions(dout ^ prev_dout);
+
+                end
+
+                prev_dout <= dout;
+                prev_dout_valid <= 1'b1;
+
+            end
+
+            // Write enable transitions
+            we_transition_count <=
+                we_transition_count + (we ^ prev_we);
+
+            // Read enable transitions
+            re_transition_count <=
+                re_transition_count + (re ^ prev_re);
+
+            // Combined switching activity
+            total_transition_count <=
+                total_transition_count +
+                count_bit_transitions(addr ^ prev_addr) +
+                count_bit_transitions(din ^ prev_din) +
+                ((prev_re && prev_dout_valid) ?
+                    count_bit_transitions(dout ^ prev_dout) : 4'd0) +
+                (we ^ prev_we) +
+                (re ^ prev_re);
+
+            // Update previous sampled values
+            prev_addr <= addr;
+            prev_din  <= din;
+
+            prev_we <= we;
+            prev_re <= re;
+
+        end
+
+    end
+
+    // =====================================================
+    // MARCH C- FINITE STATE MACHINE
+    // =====================================================
+
+    always @(posedge clk) begin
+
+        if (reset) begin
+
+            state   <= IDLE;
+            address <= 8'd0;
+
+            done <= 1'b0;
+            fail <= 1'b0;
+
+            error_count <= 11'd0;
             first_fail_addr <= 8'd0;
 
         end
@@ -144,17 +331,18 @@ module mbist_march_c_minus_low_power (
 
             case (state)
 
+                // IDLE
                 IDLE: begin
 
                     if (start) begin
 
                         address <= 8'd0;
-                        state   <= M0_WRITE;
+                        state <= M0_WRITE;
 
-                        done    <= 1'b0;
-                        fail    <= 1'b0;
+                        done <= 1'b0;
+                        fail <= 1'b0;
 
-                        error_count     <= 11'd0;
+                        error_count <= 11'd0;
                         first_fail_addr <= 8'd0;
 
                     end
@@ -167,7 +355,7 @@ module mbist_march_c_minus_low_power (
                     if (address == 8'd255) begin
 
                         address <= 8'd0;
-                        state   <= M1_READ;
+                        state <= M1_READ;
 
                     end
 
@@ -181,7 +369,9 @@ module mbist_march_c_minus_low_power (
 
                 // M1: ↑(r0,w1)
                 M1_READ: begin
+
                     state <= M1_COMPARE;
+
                 end
 
                 M1_COMPARE: begin
@@ -205,14 +395,14 @@ module mbist_march_c_minus_low_power (
                     if (address == 8'd255) begin
 
                         address <= 8'd0;
-                        state   <= M2_READ;
+                        state <= M2_READ;
 
                     end
 
                     else begin
 
                         address <= address + 1'b1;
-                        state   <= M1_READ;
+                        state <= M1_READ;
 
                     end
 
@@ -220,7 +410,9 @@ module mbist_march_c_minus_low_power (
 
                 // M2: ↑(r1,w0)
                 M2_READ: begin
+
                     state <= M2_COMPARE;
+
                 end
 
                 M2_COMPARE: begin
@@ -244,14 +436,14 @@ module mbist_march_c_minus_low_power (
                     if (address == 8'd255) begin
 
                         address <= 8'd255;
-                        state   <= M3_READ;
+                        state <= M3_READ;
 
                     end
 
                     else begin
 
                         address <= address + 1'b1;
-                        state   <= M2_READ;
+                        state <= M2_READ;
 
                     end
 
@@ -259,7 +451,9 @@ module mbist_march_c_minus_low_power (
 
                 // M3: ↓(r0,w1)
                 M3_READ: begin
+
                     state <= M3_COMPARE;
+
                 end
 
                 M3_COMPARE: begin
@@ -283,14 +477,14 @@ module mbist_march_c_minus_low_power (
                     if (address == 8'd0) begin
 
                         address <= 8'd255;
-                        state   <= M4_READ;
+                        state <= M4_READ;
 
                     end
 
                     else begin
 
                         address <= address - 1'b1;
-                        state   <= M3_READ;
+                        state <= M3_READ;
 
                     end
 
@@ -298,7 +492,9 @@ module mbist_march_c_minus_low_power (
 
                 // M4: ↓(r1,w0)
                 M4_READ: begin
+
                     state <= M4_COMPARE;
+
                 end
 
                 M4_COMPARE: begin
@@ -322,14 +518,14 @@ module mbist_march_c_minus_low_power (
                     if (address == 8'd0) begin
 
                         address <= 8'd0;
-                        state   <= M5_READ;
+                        state <= M5_READ;
 
                     end
 
                     else begin
 
                         address <= address - 1'b1;
-                        state   <= M4_READ;
+                        state <= M4_READ;
 
                     end
 
@@ -337,7 +533,9 @@ module mbist_march_c_minus_low_power (
 
                 // M5: ↑(r0)
                 M5_READ: begin
+
                     state <= M5_COMPARE;
+
                 end
 
                 M5_COMPARE: begin
@@ -361,22 +559,23 @@ module mbist_march_c_minus_low_power (
                     else begin
 
                         address <= address + 1'b1;
-                        state   <= M5_READ;
+                        state <= M5_READ;
 
                     end
 
                 end
 
+                // FINISHED
                 FINISHED: begin
 
-                    done  <= 1'b1;
+                    done <= 1'b1;
                     state <= FINISHED;
 
                 end
 
                 default: begin
 
-                    state   <= IDLE;
+                    state <= IDLE;
                     address <= 8'd0;
 
                 end
