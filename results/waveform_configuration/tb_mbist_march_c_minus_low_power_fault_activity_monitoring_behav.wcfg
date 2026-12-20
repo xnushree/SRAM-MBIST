@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_mbist_march_c_minus_low_power_fault_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_mbist_march_c_minus_low_power_fault" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
+      <ZoomEndTime time="16.966334 us"></ZoomEndTime>
+      <Cursor1Time time="38.455000 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="233"></NameColumnWidth>
+      <ValueColumnWidth column_width="144"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="21" />
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/reset" type="logic">
+      <obj_property name="ElementShortName">reset</obj_property>
+      <obj_property name="ObjectShortName">reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/start" type="logic">
+      <obj_property name="ElementShortName">start</obj_property>
+      <obj_property name="ObjectShortName">start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/we" type="logic">
+      <obj_property name="ElementShortName">we</obj_property>
+      <obj_property name="ObjectShortName">we</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/re" type="logic">
+      <obj_property name="ElementShortName">re</obj_property>
+      <obj_property name="ObjectShortName">re</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/addr" type="array">
+      <obj_property name="ElementShortName">addr[7:0]</obj_property>
+      <obj_property name="ObjectShortName">addr[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/din" type="array">
+      <obj_property name="ElementShortName">din[7:0]</obj_property>
+      <obj_property name="ObjectShortName">din[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dout" type="array">
+      <obj_property name="ElementShortName">dout[7:0]</obj_property>
+      <obj_property name="ObjectShortName">dout[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/fail" type="logic">
+      <obj_property name="ElementShortName">fail</obj_property>
+      <obj_property name="ObjectShortName">fail</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/error_count" type="array">
+      <obj_property name="ElementShortName">error_count[10:0]</obj_property>
+      <obj_property name="ObjectShortName">error_count[10:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/first_fail_addr" type="array">
+      <obj_property name="ElementShortName">first_fail_addr[7:0]</obj_property>
+      <obj_property name="ObjectShortName">first_fail_addr[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/state" type="array">
+      <obj_property name="ElementShortName">state[4:0]</obj_property>
+      <obj_property name="ObjectShortName">state[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/detected_instances" type="array">
+      <obj_property name="ElementShortName">detected_instances[31:0]</obj_property>
+      <obj_property name="ObjectShortName">detected_instances[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/fault_detected" type="array">
+      <obj_property name="ElementShortName">fault_detected[9:0]</obj_property>
+      <obj_property name="ObjectShortName">fault_detected[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/addr_transition_count" type="array">
+      <obj_property name="ElementShortName">addr_transition_count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">addr_transition_count[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/din_transition_count" type="array">
+      <obj_property name="ElementShortName">din_transition_count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">din_transition_count[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/dout_transition_count" type="array">
+      <obj_property name="ElementShortName">dout_transition_count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">dout_transition_count[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/we_transition_count" type="array">
+      <obj_property name="ElementShortName">we_transition_count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">we_transition_count[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/re_transition_count" type="array">
+      <obj_property name="ElementShortName">re_transition_count[15:0]</obj_property>
+      <obj_property name="ObjectShortName">re_transition_count[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_mbist_march_c_minus_low_power_fault/dut/total_transition_count" type="array">
+      <obj_property name="ElementShortName">total_transition_count[31:0]</obj_property>
+      <obj_property name="ObjectShortName">total_transition_count[31:0]</obj_property>
+   </wvobject>
+</wave_config>
