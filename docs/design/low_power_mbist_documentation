@@ -1,0 +1,139 @@
+## Controller-Level Switching Activity Monitoring
+
+### 1. Objective
+
+Controller-level switching activity monitoring was added to the low-power March C- MBIST architecture to measure transitions on the SRAM interface signals during memory testing.
+
+The monitoring logic provides visibility into address, data and control-signal activity while preserving the existing March C- test sequence and data-isolation functionality.
+
+### 2. Implementation
+
+The low-power controller (`mbist_march_c_minus_low_power.v`) was extended with transition counters and previous-value registers.
+
+The following six counters were implemented:
+
+| Counter | Description |
+|---|---|
+| `addr_transition_count` | Tracks transitions on the 8-bit SRAM address bus. |
+| `din_transition_count` | Tracks transitions on the 8-bit SRAM input data bus. |
+| `dout_transition_count` | Tracks transitions on the 8-bit SRAM output data bus. |
+| `we_transition_count` | Tracks transitions on the write-enable signal. |
+| `re_transition_count` | Tracks transitions on the read-enable signal. |
+| `total_transition_count` | Accumulates the total sampled bit transitions. |
+
+Previous-value registers are used to compare current signal values with their preceding sampled values. DOUT validity handling prevents unknown initial output values from being included as valid transition measurements.
+
+The counters are reset when a new MBIST operation is initiated.
+
+The monitoring logic does not alter the mandatory March C- read/write operations or the existing FSM sequence.
+
+### 3. Fault-Free Activity-Monitoring Results
+
+The updated low-power controller was simulated using the fault-free testbench.
+
+| Parameter | Result |
+|---|---:|
+| Read operations | 1280 |
+| Write operations | 1280 |
+| Total operations | 2560 |
+| Address transitions | 3036 |
+| DIN transitions | 32 |
+| DOUT transitions | 32 |
+| WE transitions | 2050 |
+| RE transitions | 2560 |
+| Total bit transitions | 7710 |
+| Error count | 0 |
+| DONE | 1 |
+| FAIL | 0 |
+
+The controller-level activity counters produced the same final values as the independent testbench transition measurements.
+
+### 4. Comprehensive Fault-Injection Verification
+
+The updated controller was also verified using the existing consolidated multi-fault testbench and SRAM fault model.
+
+The simulation included ten injected fault instances across eight faulty memory addresses.
+
+| Fault type | Address | Bit | Detection |
+|---|---:|---:|---|
+| SA0 | 42 | 0 | Detected |
+| SA1 | 128 | 0 | Detected |
+| STR | 173 | 0 | Detected |
+| STF | 224 | 0 | Detected |
+| SA0 | 100 | 0 | Detected |
+| SA1 | 100 | 1 | Detected |
+| SA0 | 50 | 0 | Detected |
+| SA0 | 150 | 0 | Detected |
+| STF | 200 | 2 | Detected |
+| STF | 200 | 5 | Detected |
+
+#### Fault-injection summary
+
+| Parameter | Result |
+|---|---:|
+| Injected fault instances | 10 |
+| Detected fault instances | 10 |
+| Detected faulty addresses | 8 |
+| Read operations | 1280 |
+| Write operations | 1280 |
+| Total operations | 2560 |
+| Controller error count | 20 |
+| Testbench mismatch count | 20 |
+| First failing address | 100 |
+| DONE | 1 |
+| FAIL | 1 |
+| Comprehensive test status | PASS |
+
+All ten configured fault instances were detected in the simulation.
+
+### 5. Activity-Monitoring Results Under Fault Injection
+
+The comprehensive fault-injection simulation produced the following controller-level activity measurements:
+
+| Counter | Decimal result |
+|---|---:|
+| Address transitions | 3036 |
+| DIN transitions | 32 |
+| DOUT transitions | 76 |
+| WE transitions | 2050 |
+| RE transitions | 2560 |
+| Total controller transitions | 7754 |
+
+The independent testbench measurement reported 84 DOUT transitions and 7762 total transitions.
+
+The eight-transition difference is retained in the results because the controller and testbench use separate sampling and measurement procedures. The two measurement totals should not be treated as identical.
+
+All six controller counters contained valid numeric values at the end of the simulation.
+
+### 6. Baseline and Low-Power Comparison
+
+The original March C- baseline and the fault-free data-isolated implementation were compared using the same testbench measurement method.
+
+| Metric | Baseline | Data-isolated |
+|---|---:|---:|
+| Address transitions | 3036 | 3036 |
+| DIN transitions | 8192 | 32 |
+| DOUT transitions | 32 | 32 |
+| WE transitions | 2050 | 2050 |
+| RE transitions | 2560 | 2560 |
+| Total transitions | 15870 | 7710 |
+
+The total sampled transition reduction was approximately 51.42%, while DIN transitions decreased by approximately 99.61%.
+
+These values represent RTL-level sampled switching activity and should not be interpreted as direct measurements of physical power consumption.
+
+### 7. Address Isolation Investigation
+
+The original March C- address progression was inspected to determine whether additional address isolation was justified.
+
+The address changes were found to be associated with the required ascending and descending March C- memory traversal. No additional address-isolation modification was introduced because no unnecessary address transitions were established by the investigation.
+
+### 8. Conclusion
+
+Controller-level switching activity monitoring was successfully integrated into the low-power March C- MBIST controller.
+
+Fault-free verification confirmed 2560 memory operations, zero errors and 7710 sampled bit transitions. Comprehensive fault-injection verification detected all ten configured fault instances across eight addresses while preserving the expected March C- operation count.
+
+The implementation now combines selective data isolation, controller-level activity monitoring and comprehensive fault-detection verification.
+
+Periodic unmasking and full-activity testing remain subsequent implementation work.
