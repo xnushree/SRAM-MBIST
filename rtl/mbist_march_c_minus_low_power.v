@@ -1,7 +1,10 @@
 
 `timescale 1ns / 1ps
 
-module mbist_march_c_minus_low_power (
+module mbist_march_c_minus_low_power #(
+    parameter UNMASK_INTERVAL = 16,
+    parameter UNMASK_DURATION = 1
+) (
 
     input wire clk,
     input wire reset,
@@ -56,9 +59,19 @@ module mbist_march_c_minus_low_power (
     // =====================================================
 
     reg [7:0] din_hold;
+    
+    // PERIODIC DATA UNMASKING CONTROL
+    reg [15:0] unmask_counter;
+    reg [15:0] unmask_duration_counter;
+    reg unmask_active;
+    reg unmask_pending;
 
     assign addr = address;
-    assign din  = din_hold;
+
+    // Periodic data-bus release.
+    // din_hold always retains the March write data. During an active
+    // release window, 8'h00 is exposed only when SRAM write enable is low.
+    assign din = (unmask_active && !we) ? 8'h00 : din_hold;
 
     // =====================================================
     // SWITCHING ACTIVITY MONITORING REGISTERS
@@ -189,6 +202,119 @@ module mbist_march_c_minus_low_power (
                 end
 
             endcase
+
+        end
+
+    end
+
+    // =====================================================
+    // PERIODIC DATA UNMASKING CONTROL
+    // =====================================================
+
+    // The interval counter schedules a release event. If the event is
+    // scheduled outside a READ state, it remains pending until the next
+    // READ state, whose following COMPARE cycle is a safe non-write window.
+    // The release changes only the externally visible din bus; din_hold,
+    // which supplies all SRAM write data, is never modified by this logic.
+
+    always @(posedge clk) begin
+
+        if (reset) begin
+
+            unmask_counter          <= 16'd0;
+            unmask_duration_counter <= 16'd0;
+            unmask_active           <= 1'b0;
+            unmask_pending          <= 1'b0;
+
+        end
+
+        else if ((state == IDLE) && start) begin
+
+            unmask_counter          <= 16'd0;
+            unmask_duration_counter <= 16'd0;
+            unmask_active           <= 1'b0;
+            unmask_pending          <= 1'b0;
+
+        end
+
+        else if ((state == IDLE) || (state == FINISHED)) begin
+
+            unmask_counter          <= 16'd0;
+            unmask_duration_counter <= 16'd0;
+            unmask_active           <= 1'b0;
+            unmask_pending          <= 1'b0;
+
+        end
+
+        else begin
+
+            // Maintain an active release window for the configured
+            // number of clock cycles. The output mux independently
+            // guarantees that write data is never unmasked.
+            if (unmask_active) begin
+
+                if (unmask_duration_counter >= (UNMASK_DURATION - 1)) begin
+
+                    unmask_active           <= 1'b0;
+                    unmask_duration_counter <= 16'd0;
+
+                end
+
+                else begin
+
+                    unmask_duration_counter <=
+                        unmask_duration_counter + 1'b1;
+
+                end
+
+            end
+
+            // Count active MBIST cycles until the next event. Pause
+            // while an event is pending or a release window is active.
+            if (!unmask_pending && !unmask_active) begin
+
+                if (unmask_counter >= (UNMASK_INTERVAL - 1)) begin
+
+                    unmask_counter <= 16'd0;
+                    unmask_pending <= 1'b1;
+
+                end
+
+                else begin
+
+                    unmask_counter <= unmask_counter + 1'b1;
+
+                end
+
+            end
+
+            // Activate only on a READ state. The FSM advances to the
+            // corresponding COMPARE state on this same clock edge, so
+            // the one-cycle default release is visible in COMPARE.
+            // WRITE states are never selected as release windows.
+            if (unmask_pending && !unmask_active) begin
+
+                case (state)
+
+                    M1_READ,
+                    M2_READ,
+                    M3_READ,
+                    M4_READ,
+                    M5_READ: begin
+
+                        unmask_active           <= 1'b1;
+                        unmask_pending          <= 1'b0;
+                        unmask_duration_counter <= 16'd0;
+
+                    end
+
+                    default: begin
+                        // Keep the release pending until a READ state.
+                    end
+
+                endcase
+
+            end
 
         end
 
