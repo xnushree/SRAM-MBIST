@@ -293,11 +293,56 @@ fewer sampled bit transitions.
 
 These counts are RTL-level sampled interface bit transitions, not direct physical power measurements. The comparison is meaningful as a switching-activity comparison under the recorded simulation measurement method; it should not be presented as a measured percentage reduction in watts or energy.
 
-### 7.6 Verification Status and Remaining Work
+### 7.6 Comprehensive Fault Verification with Periodic Unmasking
 
-The periodic-release implementation has passed the recorded fault-free simulation with the expected read/write operation counts and zero errors. A zoomed waveform inspection also showed a release event occurring in a non-write state and the held data being restored before the following write.
+The periodic data-isolation release implementation was subsequently evaluated using the existing consolidated multi-fault testbench, `tb_mbist_march_c_minus_low_power_fault.v`.
 
-The comprehensive multi-fault test documented in Section 5.3 was run on the data-isolated controller before periodic release was added. The comprehensive multi-fault test must therefore be rerun with the periodic-release RTL before claiming that fault detection has been reverified for the latest controller version.
+The testbench was reused without modification.
+
+The simulation successfully detected all ten configured fault instances across eight faulty memory addresses.
+
+| Parameter | Result |
+|---|---:|
+| Injected fault instances | 10 |
+| Detected fault instances | 10 |
+| Detected faulty addresses | 8 |
+| Read operations | 1280 |
+| Write operations | 1280 |
+| Total operations | 2560 |
+| Controller error count | 20 |
+| Testbench mismatch count | 20 |
+| First failing address | 100 |
+| Address transitions | 3036 |
+| DIN transitions | 1376 |
+| DOUT transitions | 84 |
+| WE transitions | 2050 |
+| RE transitions | 2560 |
+| Total bit transitions | 9106 |
+| DONE | 1 |
+| FAIL | 1 |
+| Comprehensive test status | PASS |
+
+The `FAIL` signal is asserted because injected faults were detected. The testbench reports PASS because all ten configured fault instances were successfully detected.
+
+The fault-free and fault-injected simulations both retained the expected 1280 reads, 1280 writes and 2560 total operations.
+
+This verification demonstrates that the configured fault-detection behavior remained operational with periodic data-isolation release enabled. It does not establish exhaustive coverage of all possible SRAM fault mechanisms.
+
+### 7.7 Final Stage 5 Verification Status
+
+The following activities have been completed:
+
+- Selective data-bus isolation.
+- Controller-level switching-activity monitoring.
+- Address-isolation investigation.
+- Periodic data-isolation release with configurable interval and duration.
+- Fault-free verification with periodic release.
+- Comprehensive multi-fault verification with periodic release.
+- Waveform inspection and switching-activity comparison.
+
+The final periodic-release implementation recorded 9054 sampled bit transitions in the fault-free simulation and 9106 in the fault-injected simulation, compared with 15870 for the original baseline.
+
+All reported switching values are RTL-level sampled interface bit-transition counts, not direct physical power measurements.
 
 ## 8. Conclusion
 
