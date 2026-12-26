@@ -1,141 +1,74 @@
-::: {align="center"}
-# Design and Verification of an Advanced SRAM MBIST Architecture
+# SRAM MBIST — Design and Verification of an Advanced SRAM MBIST Architecture
 
-### Verilog-2001 \| Xilinx Vivado 2025.1 \| March C- \| Low-Power Test \| Fault Modelling
+A Verilog-2001 implementation and simulation study of a **256 × 8 SRAM Memory Built-In Self-Test (MBIST)** architecture. The project covers SRAM functional verification, MBIST control, March C- testing, behavioural fault injection, and a low-power test-data isolation technique with periodic unmasking.
 
-[![HDL](https://img.shields.io/badge/HDL-Verilog--2001-%20blue?style=for-the-badge)](https://standards.ieee.org/ieee/1364/)
-[![Tool](https://img.shields.io/badge/Simulation-Vivado%202025.1-red?style=for-the-badge)](https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vivado.html)
-[![Memory](https://img.shields.io/badge/Memory-256%20x%208-informational?style=for-the-badge)](#memory-under-test)
-[![Project](https://img.shields.io/badge/Project-RTL%20Design%20%26%20Verification-success?style=for-the-badge)](#project-overview)
+The design is being developed and verified in **Xilinx Vivado 2025.1**. The original March C- controller is retained as a reference implementation, while the low-power controller is maintained separately so that its behaviour and switching activity can be compared against the baseline.
 
-**A modular SRAM Memory Built-In Self-Test (MBIST) design implementing
-programmable test development, March C- testing, behavioural fault
-injection, and low-power data-bus activity reduction.**
-:::
+The current implementation has completed Stages 1–5. Fault diagnosis and logging is the next stage; redundancy analysis/repair and final comparative evaluation remain planned work.
 
-------------------------------------------------------------------------
+![MBIST architecture animation](docs/media/mbist_architecture.gif)
 
-## Project overview
+The animation is a conceptual overview of the controller-to-memory test flow. It is not a captured Vivado waveform.
 
-This repository contains the design and verification work for an
-advanced SRAM Memory Built-In Self-Test (MBIST) architecture written in
-**Verilog-2001**. The project develops an SRAM test system in stages:
-beginning with memory design and functional verification, then
-introducing MBIST control, fault modelling, March C- testing, and
-low-power optimization.
+## Project layout
 
-The implementation targets a **256-word × 8-bit SRAM** and uses a
-controller-driven test sequence to write and read memory locations,
-compare observed data against expected values, and report test status.
+The repository is split by design responsibility rather than by simulation stage.
 
-A key part of the project is a separate low-power March C- controller.
-It applies data isolation and configurable periodic unmasking while
-retaining the existing March C- state-machine sequence. Switching
-activity is measured at selected RTL interfaces to compare the baseline
-and optimized implementations.
+| Part | Location | Contents |
+|---|---|---|
+| **RTL** | [`rtl/`](rtl/) | SRAM model, basic MBIST controller, original March C- controller, and low-power March C- controller. |
+| **Verification** | [`verification/`](verification/) | Testbenches and behavioural SRAM fault models. |
+| **Simulation** | [`simulation/`](simulation/) | Simulation logs and exported waveform data. |
+| **Results** | [`results/`](results/) | Test-pass screenshots, waveform screenshots, and Vivado waveform configurations. |
+| **Documentation** | [`docs/`](docs/) | Design notes, algorithm documentation, fault-injection documentation, and architecture material. |
 
-> **Project status:** Stages 1--5 are complete. Stage 6 (fault diagnosis
-> and logging) is the current development stage. Redundancy
-> analysis/repair and final comparative evaluation are planned.
+The main design documentation currently includes:
 
-## At a glance
+- [`docs/design/march_c_minus_documentation.md`](docs/design/march_c_minus_documentation.md)
+- [`docs/design/fault_injection_documentation.md`](docs/design/fault_injection_documentation.md)
+- [`docs/design/low_power_mbist_documentation.md`](docs/design/low_power_mbist_documentation.md)
 
-  Area                  Current implementation
-  --------------------- -------------------------------------------------
-  Memory under test     256 words × 8 bits
-  Address width         8 bits
-  Data width            8 bits
-  HDL                   Verilog-2001
-  Simulation            Xilinx Vivado 2025.1
-  Test algorithm        March C-
-  March controller      17-state FSM
-  Fault models          SA0, SA1, STR, STF
-  Fault verification    Individual and configured multi-fault scenarios
-  Low-power technique   Data isolation with periodic unmasking
-  Activity evaluation   Sampled RTL interface bit transitions
-  Version control       Git / GitHub
+## Memory and test architecture
 
-## Highlights
+The memory under test is a behavioural **256-word × 8-bit SRAM**. It has an 8-bit address and an 8-bit data interface. The MBIST controller drives the address, write enable, read enable and input data signals. During read/compare operations, the controller checks the SRAM output against the expected pattern and updates its status.
 
--   **Modular RTL development:** the original March C- controller and
-    the low-power controller are maintained as separate implementations.
--   **March C- memory testing:** six-element March sequence with
-    ascending and descending address traversals.
--   **Behavioural fault injection:** configurable stuck-at and
-    blocked-transition fault models.
--   **Low-power data isolation:** an internal `din_hold` register keeps
-    March write data stable when it is not required to change.
--   **Periodic unmasking:** configurable temporary release windows
-    restore activity on the external data input during eligible
-    non-write cycles.
--   **Quantitative activity comparison:** baseline and optimized designs
-    are evaluated using bit-transition counts on selected RTL interface
-    signals.
--   **Reproducible verification structure:** RTL, testbenches, fault
-    models, simulation logs, waveform exports, screenshots, and waveform
-    configurations have dedicated locations.
+The main RTL files are:
 
-## Architecture
+| File | Purpose |
+|---|---|
+| [`rtl/sram_256x8.v`](rtl/sram_256x8.v) | Behavioural SRAM model. |
+| [`rtl/mbist_controller.v`](rtl/mbist_controller.v) | Basic MBIST controller. |
+| [`rtl/mbist_march_c_minus.v`](rtl/mbist_march_c_minus.v) | Original March C- controller. |
+| [`rtl/mbist_march_c_minus_low_power.v`](rtl/mbist_march_c_minus_low_power.v) | March C- controller with data isolation, periodic unmasking and RTL activity counters. |
 
-The project uses a controller-based test architecture. The MBIST
-controller drives the SRAM address, read enable, write enable, and input
-data signals. During read/compare portions of the March sequence, the
-controller evaluates the SRAM output against the expected pattern and
-updates its test status.
+The overall signal path is:
 
-The low-power implementation preserves the March C- controller sequence
-while adding data isolation and periodic unmasking around the data input
-interface.
-
-``` mermaid
-flowchart TB
-    START([Test start]) --> CTRL[March C- MBIST controller]
-    CTRL --> ADDR[Address bus]
-    CTRL --> CTRL_SIG[Read / write control]
-    CTRL --> DATA[Data input path]
-    ADDR --> SRAM[256 x 8 SRAM under test]
-    CTRL_SIG --> SRAM
-    DATA --> SRAM
-    SRAM --> DOUT[SRAM data output]
-    DOUT --> COMP[Expected-data comparison]
-    COMP --> STATUS[PASS / FAIL and error count]
-    FAULT[Behavioural fault models] -. injected behaviour .-> SRAM
-    LP[Low-power data isolation<br/>and periodic unmasking] -. controls data input path .-> DATA
+```mermaid
+flowchart LR
+    START([start]) --> CTRL[MBIST controller]
+    CTRL -->|addr, WE, RE, DIN| SRAM[256 x 8 SRAM]
+    SRAM -->|DOUT| COMP[Expected-data comparison]
+    COMP --> STATUS[DONE / FAIL / error count]
+    FAULT[Behavioural fault model] -. fault injection in simulation .-> SRAM
+    LP[Data isolation and periodic unmasking] -. controls DIN path .-> CTRL
 ```
 
-### Main RTL components
+## March C- controller
 
-  ------------------------------------------------------------------------
-  File                                    Responsibility
-  --------------------------------------- --------------------------------
-  `rtl/sram_256x8.v`                      SRAM model used as the memory
-                                          under test
+The March C- controller uses a 17-state FSM. The read and compare portions are separated into individual states, allowing the SRAM output to be checked after a read operation. The implemented sequence is:
 
-  `rtl/mbist_controller.v`                Basic MBIST controller
+| Element | Operation | Address order |
+|---|---|---|
+| M0 | `w0` | Ascending |
+| M1 | `r0, w1` | Ascending |
+| M2 | `r1, w0` | Ascending |
+| M3 | `r0, w1` | Descending |
+| M4 | `r1, w0` | Descending |
+| M5 | `r0` | Ascending |
 
-  `rtl/mbist_march_c_minus.v`             Original March C- controller
+In compact March notation:
 
-  `rtl/mbist_march_c_minus_low_power.v`   Low-power March C- controller
-                                          with data isolation, periodic
-                                          unmasking, and activity counters
-  ------------------------------------------------------------------------
-
-### March C- algorithm
-
-The March C- sequence implemented by the controller is:
-
-  Element   Operation   Address direction
-  --------- ----------- -------------------
-  M0        `w0`        Up
-  M1        `r0, w1`    Up
-  M2        `r1, w0`    Up
-  M3        `r0, w1`    Down
-  M4        `r1, w0`    Down
-  M5        `r0`        Up
-
-Symbolically:
-
-``` text
+```text
 ⇕(w0)
 ↑(r0,w1)
 ↑(r1,w0)
@@ -144,436 +77,304 @@ Symbolically:
 ⇕(r0)
 ```
 
-The implemented controller uses a 17-state FSM, including separate READ
-and COMPARE states for the read/compare portions. The original March
-sequence and FSM are retained in the low-power implementation.
+The controller's state progression is represented below. READ and COMPARE are separate in the RTL; the WRITE state follows the comparison where the March element requires a write.
 
-## Fault modelling and verification
+```mermaid
+flowchart TD
+    IDLE --> M0[M0: write 0, ascending]
+    M0 --> M1R[M1: read 0]
+    M1R --> M1C[M1: compare]
+    M1C --> M1W[M1: write 1]
+    M1W --> M2R[M2: read 1]
+    M2R --> M2C[M2: compare]
+    M2C --> M2W[M2: write 0]
+    M2W --> M3R[M3: read 0, descending]
+    M3R --> M3C[M3: compare]
+    M3C --> M3W[M3: write 1]
+    M3W --> M4R[M4: read 1]
+    M4R --> M4C[M4: compare]
+    M4C --> M4W[M4: write 0]
+    M4W --> M5R[M5: read 0, ascending]
+    M5R --> M5C[M5: compare]
+    M5C --> FIN[FINISHED]
+```
 
-Behavioural fault models are used to evaluate whether the MBIST
-implementation detects selected memory faults.
+![March C- address sequence animation](docs/media/march_c_minus_sequence.gif)
 
-  Fault model   Behaviour represented
-  ------------- ------------------------------------------------------
-  SA0           A selected memory bit is stuck at logic 0
-  SA1           A selected memory bit is stuck at logic 1
-  STR           Behavioural slow-to-rise / blocked 0-to-1 transition
-  STF           Behavioural slow-to-fall / blocked 1-to-0 transition
+This is an illustrative view of the six March elements and address directions. The controller RTL remains the source of truth for cycle-by-cycle state transitions.
 
-**Model limitation:** STR and STF are behavioural blocked-transition
-models. They are not physical delay or timing-accurate fault
-simulations.
+## Fault modelling
 
-### Multi-fault configuration
+Fault injection is implemented in separate behavioural memory models so that the MBIST controller can be tested against faulty memory behaviour without changing the controller itself.
 
-The consolidated model in
-`verification/fault_models/sram_256x8_multi_fault.v` contains **10
-configured fault instances across 8 addresses**:
+The current fault models are:
 
-    Address Configured fault(s)
-  --------- ------------------------------
-         42 Bit 0 --- SA0
-        128 Bit 0 --- SA1
-        173 Bit 0 --- STR
-        224 Bit 0 --- STF
-        100 Bit 0 --- SA0; bit 1 --- SA1
-         50 Bit 0 --- SA0
-        150 Bit 0 --- SA0
-        200 Bit 2 --- STF; bit 5 --- STF
+| Fault | Behaviour represented |
+|---|---|
+| **SA0** | A selected memory bit reads as stuck at logic 0. |
+| **SA1** | A selected memory bit reads as stuck at logic 1. |
+| **STR** | A selected 0-to-1 transition is blocked by the behavioural model. |
+| **STF** | A selected 1-to-0 transition is blocked by the behavioural model. |
 
-The consolidated low-power fault testbench is:
+STR and STF are **behavioural blocked-transition models**. They are not physical delay models and do not represent timing-accurate silicon behaviour.
 
-`verification/testbenches/tb_mbist_march_c_minus_low_power_fault.v`
+The individual and consolidated models are stored in:
 
-The configured fault scenarios have been exercised by simulation. The
-results below describe this configured set; they do **not** establish
-exhaustive coverage of every possible SRAM fault.
+- [`verification/fault_models/sram_256x8_fault.v`](verification/fault_models/sram_256x8_fault.v)
+- [`verification/fault_models/sram_256x8_multi_fault.v`](verification/fault_models/sram_256x8_multi_fault.v)
 
-## Low-power optimization
+### Consolidated multi-fault configuration
+
+The consolidated model configures **10 fault instances across 8 addresses**:
+
+| Address | Configured fault(s) |
+|---:|---|
+| 42 | Bit 0 — SA0 |
+| 128 | Bit 0 — SA1 |
+| 173 | Bit 0 — STR |
+| 224 | Bit 0 — STF |
+| 100 | Bit 0 — SA0 and bit 1 — SA1 |
+| 50 | Bit 0 — SA0 |
+| 150 | Bit 0 — SA0 |
+| 200 | Bit 2 — STF and bit 5 — STF |
+
+The comprehensive low-power fault testbench is [`verification/testbenches/tb_mbist_march_c_minus_low_power_fault.v`](verification/testbenches/tb_mbist_march_c_minus_low_power_fault.v).
+
+The results in this README apply to these configured cases. They do not establish exhaustive detection of every possible SRAM fault.
+
+## Low-power MBIST
+
+The low-power implementation was added in Stage 5 as a separate controller:
+
+[`rtl/mbist_march_c_minus_low_power.v`](rtl/mbist_march_c_minus_low_power.v)
+
+The original [`rtl/mbist_march_c_minus.v`](rtl/mbist_march_c_minus.v) was retained. The low-power controller preserves the 17-state March C- FSM and the same test sequence.
 
 ### Data isolation
 
-The low-power controller introduces an internal `din_hold` register.
-March write data is prepared during the compare states and retained
-between required data updates. The externally visible `din` bus is
-isolated from unnecessary changes during non-write periods.
+The low-power controller uses an internal `din_hold` register to retain the data value required by the March algorithm. The held value is prepared during compare states:
+
+| State | `din_hold` value |
+|---|---|
+| M1_COMPARE | `8'hFF` |
+| M2_COMPARE | `8'h00` |
+| M3_COMPARE | `8'hFF` |
+| M4_COMPARE | `8'h00` |
+
+This reduces unnecessary changes on the external `din` bus between writes. The memory write data itself remains the March data required by the original algorithm.
 
 ### Periodic unmasking
 
-The controller also supports configurable periodic release windows:
+Continuous isolation gave a larger transition reduction, but it also kept the external input bus at a nearly constant value. Periodic unmasking was added to introduce controlled activity-restoration windows without changing the March sequence or write data.
 
-``` verilog
+The parameters are:
+
+```verilog
 parameter UNMASK_INTERVAL = 16;
 parameter UNMASK_DURATION = 1;
 ```
 
-The release is scheduled by an interval counter and deferred until an
-eligible READ period. Since the FSM advances from READ to COMPARE on the
-same clock edge, the release is visible during the corresponding
-non-write compare cycle. The output mux prevents the release from
-changing SRAM write data, and `din_hold` remains intact.
-
-Periodic unmasking is an activity-restoration mechanism. It does not add
-a March operation or claim additional fault coverage.
-
-### Switching activity methodology
-
-The low-power controller monitors bit transitions on selected RTL
-interface signals:
-
--   Address (`addr`)
--   Input data (`din`)
--   Output data (`dout`)
--   Write enable (`we`)
--   Read enable (`re`)
-
-The counters include:
-
--   `addr_transition_count`
--   `din_transition_count`
--   `dout_transition_count`
--   `we_transition_count`
--   `re_transition_count`
--   `total_transition_count`
-
-Output-data transitions are counted with read-cycle validity tracking.
-The measurements represent **sampled RTL interface transitions**, not
-direct FPGA/ASIC power, energy, or silicon measurements.
-
-## Measured results
-
-### Fault-free activity comparison
-
-The following results were recorded for the original March C- baseline
-and the final low-power implementation with periodic unmasking.
-
-  Metric                            Original baseline   Final low-power
-  ------------------------------- ------------------- -----------------
-  Reads                                         1,280             1,280
-  Writes                                        1,280             1,280
-  Total memory operations                       2,560             2,560
-  Address transitions                           3,036             3,036
-  DIN transitions                               8,192             1,376
-  DOUT transitions                                 32                32
-  WE transitions                                2,050             2,050
-  RE transitions                                2,560             2,560
-  **Total sampled transitions**            **15,870**         **9,054**
-  Error count                                     ---                 0
-  DONE                                            ---                 1
-  FAIL                                            ---                 0
-
-```{=html}
-<details>
-```
-```{=html}
-<summary>
-```
-`<strong>`{=html}Intermediate result: continuous data
-isolation`</strong>`{=html}
-
-```{=html}
-</summary>
-```
-Before periodic unmasking was introduced, continuous data isolation
-produced:
-
-  Metric                                  Continuous isolation
-  ------------------------------------- ----------------------
-  Address transitions                                    3,036
-  DIN transitions                                           32
-  DOUT transitions                                          32
-  WE transitions                                         2,050
-  RE transitions                                         2,560
-  **Total sampled transitions**                      **7,710**
-  Reduction against original baseline               **51.42%**
+An interval counter schedules a release event. If the event is not eligible immediately, it remains pending until a READ state. The FSM advances from that READ state to its COMPARE state on the same clock edge, so the release is visible during a non-write compare cycle. The `din_hold` register is retained, and the output mux ensures that unmasking does not alter data during a write.
 
-Periodic unmasking increases DIN activity relative to continuous
-isolation while retaining a reduction against the original baseline.
+![Periodic data unmasking concept](docs/media/low_power_unmasking_concept.gif)
 
-```{=html}
-</details>
-```
-### Fault-injected multi-fault verification
-
-The final periodic-unmasking controller was also exercised with the
-consolidated configured fault model.
-
-  Metric                                                         Observed result
-  ------------------------------------- ----------------------------------------
-  Reads                                                                    1,280
-  Writes                                                                   1,280
-  Total operations                                                         2,560
-  Configured fault instances                                                  10
-  Detected configured fault instances                                         10
-  Faulty addresses                                                             8
-  Fault-detection vector                            `10'b1111111111` (`10'h3FF`)
-  Mismatch count                                                              20
-  Controller error count                                                      20
-  First failing address                                                      100
-  DONE                                                                         1
-  FAIL                                    1 (expected for fault-injected memory)
-  Testbench result                                                          PASS
+This GIF illustrates the intended relationship between the held data, release control and write enable. It is a conceptual timing illustration, not an exported Vivado waveform. The RTL and simulation waveform are the evidence for the implementation.
 
-The fault-injected activity measurement was 9,106 total sampled
-transitions. Its DOUT transition count was 84, compared with 32 in the
-fault-free run, because the injected faults changed observed output
-activity.
+### Activity monitoring
 
-### Reduction calculation
-
-For the final periodic-unmasking implementation:
-
-\[ `\text{Reduction}`{=tex} =
-`\frac{15870-9054}{15870}`{=tex}`\times100`{=tex} \]
-
-\[ `\boxed{42.94\%}`{=tex} \]
+The low-power controller includes counters for bit transitions on selected RTL interface signals:
 
-This is a reduction in the project's measured, sampled RTL interface bit
-transitions. It should not be interpreted as a 42.94% reduction in
-physical power consumption.
+- `addr_transition_count`
+- `din_transition_count`
+- `dout_transition_count`
+- `we_transition_count`
+- `re_transition_count`
+- `total_transition_count`
+
+A `count_bit_transitions` function counts bit changes. DOUT transitions use read-cycle validity tracking (`prev_re` and `prev_dout_valid`) so that output activity is counted only when a preceding read makes the output sample relevant.
+
+These counters measure sampled RTL interface transitions. They are not direct measurements of dynamic power, energy, FPGA power or ASIC power.
+
+## Results
+
+### 1. Fault-free switching activity
 
-## Verification inventory
+The original March C- baseline and the final low-power implementation were run with the same memory dimensions and March operation counts.
 
-The repository includes testbenches for the SRAM, basic MBIST,
-individual fault scenarios, March C-, low-power March C-, and
-switching-activity baseline.
-
-  ---------------------------------------------------------------------------
-  Testbench                                    Purpose
-  -------------------------------------------- ------------------------------
-  `tb_sram.v`                                  SRAM functional verification
-
-  `tb_mbist.v`                                 Basic MBIST verification
-
-  `tb_mbist_fault.v`                           Fault-injected MBIST
-                                               verification
-
-  `tb_mbist_fault_free.v`                      Fault-free MBIST verification
-
-  `tb_mbist_fault_SA0.v`                       SA0 scenario
-
-  `tb_mbist_fault_SA1.v`                       SA1 scenario
-
-  `tb_mbist_fault_STR.v`                       STR scenario
+| Metric | Original March C- baseline | Low-power with periodic unmasking |
+|---|---:|---:|
+| Reads | 1,280 | 1,280 |
+| Writes | 1,280 | 1,280 |
+| Total memory operations | 2,560 | 2,560 |
+| Address transitions | 3,036 | 3,036 |
+| DIN transitions | 8,192 | 1,376 |
+| DOUT transitions | 32 | 32 |
+| WE transitions | 2,050 | 2,050 |
+| RE transitions | 2,560 | 2,560 |
+| **Total sampled transitions** | **15,870** | **9,054** |
+| Error count | — | 0 |
+| DONE | — | 1 |
+| FAIL | — | 0 |
 
-  `tb_mbist_fault_STF.v`                       STF scenario
-
-  `tb_mbist_march_c_minus.v`                   March C- verification
-
-  `tb_mbist_march_c_minus_low_power.v`         Low-power fault-free
-                                               verification and activity
-                                               measurement
-
-  `tb_mbist_march_c_minus_low_power_fault.v`   Low-power consolidated
-                                               multi-fault verification
-
-  `tb_mbist_march_c_minus_multi_fault.v`       March C- multi-fault
-                                               verification
-
-  `tb_mbist_march_c_minus_SA0.v`               March C- SA0 scenario
-
-  `tb_mbist_march_c_minus_SA1.v`               March C- SA1 scenario
-
-  `tb_mbist_march_c_minus_STR.v`               March C- STR scenario
-
-  `tb_mbist_march_c_minus_STF.v`               March C- STF scenario
-
-  `tb_mbist_switching_baseline.v`              Original March C- switching
-                                               baseline
-  ---------------------------------------------------------------------------
-
-The testbench inventory reflects the repository's verification assets;
-individual test outcomes should be taken from their recorded simulation
-logs and evidence.
-
-## Repository structure
-
-``` text
-SRAM-MBIST/
-│
-├── docs/
-│   ├── architecture/
-│   └── design/
-│       ├── fault_injection_documentation.md
-│       ├── low_power_mbist_documentation.md
-│       └── march_c_minus_documentation.md
-│
-├── results/
-│   ├── test_pass/
-│   ├── waveform/
-│   └── waveform_configuration/
-│
-├── rtl/
-│   ├── mbist_controller.v
-│   ├── mbist_march_c_minus.v
-│   ├── mbist_march_c_minus_low_power.v
-│   └── sram_256x8.v
-│
-├── simulation/
-│   ├── logs/
-│   └── waveforms/
-│
-├── verification/
-│   ├── fault_models/
-│   │   ├── sram_256x8_fault.v
-│   │   └── sram_256x8_multi_fault.v
-│   │
-│   └── testbenches/
-│       └── [MBIST and SRAM testbenches]
-│
-├── .gitignore
-└── README.md
-```
-
-## Simulation and reproduction
-
-The project is developed and simulated using **Xilinx Vivado 2025.1**.
-
-A typical simulation workflow is:
-
-1.  Open Vivado and create or open the project containing the repository
-    RTL.
-2.  Add the required RTL files from `rtl/`.
-3.  Add the selected fault model, if the test scenario requires one.
-4.  Add the corresponding testbench from `verification/testbenches/`.
-5.  Set the intended testbench as the simulation top module.
-6.  Run **Run Behavioral Simulation**.
-7.  Inspect the console output and waveform signals.
-8.  Save simulation logs, exported waveform data, screenshots, and
-    `.wcfg` configurations in their designated repository folders.
-
-For a fault-free low-power run, use `tb_mbist_march_c_minus_low_power.v`
-with the SRAM and low-power controller.
-
-For the consolidated configured multi-fault run, use
-`tb_mbist_march_c_minus_low_power_fault.v` with the corresponding
-multi-fault memory model and controller.
-
-> Exact source dependencies should be checked against each testbench's
-> module instantiations before running a simulation.
-
-## Project roadmap
-
-  Stage   Scope                                               Status
-  ------- --------------------------------------------------- -------------
-  1       SRAM design and functional verification             Complete
-  2       Basic four-pattern MBIST implementation             Complete
-  3       Fault modelling and detection                       Complete
-  4       March C- implementation and verification            Complete
-  5       Low-power MBIST optimization                        Complete
-  6       Fault diagnosis and logging                         In progress
-  7       Redundancy analysis and repair                      Planned
-  8       Final comparison, verification, and documentation   Planned
-
-### Current development: Stage 6
-
-The next development objective is to extend the existing low-power
-controller with structured mismatch diagnostics. Candidate diagnostic
-information includes:
-
--   First failing address
--   Expected data
--   Observed data
--   Error bit mask
--   Failed comparison count
--   Diagnostic validity and completion status
-
-The design will reuse existing fault-monitoring signals where
-appropriate and preserve the March C- FSM, low-power isolation, and
-periodic-unmasking behaviour.
-
-**Important distinction:** mismatch logging records what the MBIST
-controller observes. It does not, by itself, prove the underlying
-physical fault mechanism. Exact classification of SA0, SA1, STR, or STF
-requires additional evidence and diagnostic reasoning.
-
-## Design constraints and interpretation
-
--   RTL and testbenches are maintained in **Verilog-2001**;
-    SystemVerilog-only constructs are not part of the project.
--   The memory under test is a behavioural 256 × 8 SRAM model.
--   STR/STF are behavioural blocked-transition fault models, not
-    physical timing simulations.
--   Switching activity is estimated from sampled RTL interface
-    transitions.
--   Simulation results demonstrate the configured test scenarios, not
-    exhaustive fault coverage.
--   Fault-injected `FAIL=1` is the expected controller response when
-    mismatches are detected; the testbench can still pass when that
-    response matches expectations.
-
-## Documentation and evidence
-
-Design documentation is maintained in `docs/design/`. Architecture-level
-diagrams belong in `docs/architecture/`.
-
-Simulation and verification artefacts have separate locations:
-
-  Artefact                         Repository location
-  -------------------------------- -----------------------------------
-  Console/test screenshots         `results/test_pass/`
-  Waveform screenshots             `results/waveform/`
-  Vivado waveform configurations   `results/waveform_configuration/`
-  Simulation log files             `simulation/logs/`
-  Exported waveform data           `simulation/waveforms/`
-
-These folders are intentionally separated so that screenshots, waveform
-configuration files, exported waveform data, and textual simulation logs
-are not mixed together.
-
-## Future demonstration media
-
-Visual evidence can make the repository substantially more engaging. Add
-real, repository-hosted GIFs once they have been exported and checked:
-
--   **MBIST overview:** controller-to-SRAM test flow and March sequence.
--   **March C- waveform:** address, read/write controls, data, and FSM
-    progression.
--   **Low-power comparison:** baseline versus data-isolated `din`
-    activity.
--   **Periodic unmasking:** `unmask_active`, `din_hold`, `din`, and `we`
-    around a release window.
--   **Fault detection:** a representative fault-injected comparison and
-    the resulting status.
-
-Suggested media directory (create only when the media files are ready):
-
-``` text
-docs/
-└── media/
-    ├── mbist_architecture.gif
-    ├── march_c_minus_waveform.gif
-    ├── low_power_comparison.gif
-    ├── periodic_unmasking.gif
-    └── fault_detection.gif
-```
-
-Example Markdown embed to enable after adding a verified GIF:
-
-``` markdown
-![Periodic data unmasking waveform](docs/media/periodic_unmasking.gif)
-```
-
-Use short, readable loops and crop waveforms to the relevant signals.
-Keep the original screenshots and `.wcfg` files as supporting evidence;
-GIFs should be demonstrations, not replacements for the underlying
-verification artefacts.
-
-## About
-
-This project is an ongoing RTL design and verification exercise focused
-on memory test architecture, behavioural fault modelling, low-power test
-optimization, and structured verification.
-
-The emphasis is on preserving a clear design progression, separating
-baseline and optimized implementations, measuring results with explicit
-methodology, and documenting the limitations of simulation-based
-conclusions.
-
-------------------------------------------------------------------------
-
-::: {align="center"}
-**SRAM-MBIST --- Design • Test • Diagnose • Optimize**
-
-*Verilog-2001 \| Vivado 2025.1 \| March C- \| Low-Power MBIST*
-:::
+The reduction in total sampled interface transitions is:
+
+\[
+\frac{15870-9054}{15870}\times100 = 42.94\%
+\]
+
+This is a reduction in the transition-count metric used by the testbench and controller. It should not be interpreted as a 42.94% physical power reduction.
+
+### 2. Continuous isolation comparison
+
+Before periodic unmasking was added, continuous data isolation produced the following counts:
+
+| Signal | Continuous isolation transitions |
+|---|---:|
+| Address | 3,036 |
+| DIN | 32 |
+| DOUT | 32 |
+| WE | 2,050 |
+| RE | 2,560 |
+| **Total** | **7,710** |
+
+This was a 51.42% reduction against the original baseline. The final periodic-unmasking implementation has more DIN transitions than continuous isolation, by design, while retaining a 42.94% reduction against the original baseline.
+
+### 3. Configured multi-fault verification
+
+The existing comprehensive low-power fault testbench was rerun with the periodic-unmasking controller and consolidated fault model.
+
+| Metric | Result |
+|---|---:|
+| Read operations | 1,280 |
+| Write operations | 1,280 |
+| Total operations | 2,560 |
+| Configured fault instances | 10 |
+| Detected configured fault instances | 10 |
+| Faulty addresses | 8 |
+| Fault-detection vector | `10'h3FF` |
+| Mismatch count | 20 |
+| Controller `error_count` | 20 |
+| First failing address | 100 |
+| DONE | 1 |
+| FAIL | 1 |
+| Testbench result | PASS |
+
+`FAIL=1` is expected in this run because the memory contains injected faults and the controller detects mismatches. The testbench reports PASS because the observed detection results match the configured test expectations.
+
+The fault-injected activity counts were:
+
+| Signal | Transitions |
+|---|---:|
+| Address | 3,036 |
+| DIN | 1,376 |
+| DOUT | 84 |
+| WE | 2,050 |
+| RE | 2,560 |
+| **Total** | **9,106** |
+
+The DOUT transition count is higher than the fault-free result because the injected faults change the observed output data.
+
+## Verification files
+
+The repository contains testbenches for the SRAM, basic MBIST, individual fault scenarios, March C-, low-power March C- and switching-activity measurement.
+
+| Testbench | Purpose |
+|---|---|
+| `tb_sram.v` | SRAM functional verification |
+| `tb_mbist.v` | Basic MBIST test |
+| `tb_mbist_fault.v` | Fault-injected basic MBIST |
+| `tb_mbist_fault_free.v` | Fault-free basic MBIST |
+| `tb_mbist_fault_SA0.v` / `tb_mbist_fault_SA1.v` | Individual stuck-at scenarios |
+| `tb_mbist_fault_STR.v` / `tb_mbist_fault_STF.v` | Individual transition-fault scenarios |
+| `tb_mbist_march_c_minus.v` | March C- verification |
+| `tb_mbist_march_c_minus_low_power.v` | Low-power fault-free test and activity measurement |
+| `tb_mbist_march_c_minus_low_power_fault.v` | Consolidated low-power multi-fault test |
+| `tb_mbist_march_c_minus_multi_fault.v` | March C- multi-fault test |
+| `tb_mbist_march_c_minus_SA0.v` / `tb_mbist_march_c_minus_SA1.v` | March C- stuck-at scenarios |
+| `tb_mbist_march_c_minus_STR.v` / `tb_mbist_march_c_minus_STF.v` | March C- transition-fault scenarios |
+| `tb_mbist_switching_baseline.v` | Original March C- activity baseline |
+
+The testbench inventory identifies the available verification sources. Individual outcomes should be taken from their simulation output and saved evidence rather than inferred from the filename.
+
+## Running simulations
+
+The project is simulated in Xilinx Vivado 2025.1.
+
+For a typical run:
+
+1. Open the Vivado project.
+2. Add the required RTL files from `rtl/`.
+3. Add the fault model from `verification/fault_models/` if the test uses fault injection.
+4. Add the corresponding testbench from `verification/testbenches/`.
+5. Set the testbench as the simulation top.
+6. Run **Run Behavioral Simulation**.
+7. Check the console output and inspect the waveform.
+8. Save the log, exported waveform, screenshot and `.wcfg` file in the appropriate repository folders.
+
+For the low-power fault-free test, use `tb_mbist_march_c_minus_low_power.v` with the SRAM model and low-power controller.
+
+For the consolidated multi-fault test, use `tb_mbist_march_c_minus_low_power_fault.v` with the multi-fault memory model and the low-power controller. Check the module instantiations in the testbench when selecting simulation sources.
+
+## Simulation evidence and documentation
+
+The repository separates simulation data from screenshots and waveform setup files:
+
+| Artefact | Location |
+|---|---|
+| Test-pass console screenshots | `results/test_pass/` |
+| Waveform screenshots | `results/waveform/` |
+| Vivado waveform configuration files | `results/waveform_configuration/` |
+| Simulation log files | `simulation/logs/` |
+| Exported waveform data | `simulation/waveforms/` |
+
+Design notes are kept in `docs/design/`. The `docs/architecture/` folder is available for system-level diagrams when the architecture changes enough to warrant a separate diagram. Empty folders are retained for their intended purpose; they are not populated with placeholder evidence.
+
+## Project progress
+
+| Stage | Work | Status |
+|---|---|---|
+| 1 | SRAM design and functional verification | Complete |
+| 2 | Basic four-pattern MBIST implementation | Complete |
+| 3 | Fault modelling and detection | Complete |
+| 4 | March C- implementation and verification | Complete |
+| 5 | Low-power MBIST optimization | Complete |
+| 6 | Fault diagnosis and logging | In progress |
+| 7 | Redundancy analysis and repair | Planned |
+| 8 | Final comparison, verification and documentation | Planned |
+
+### Stage 6 — Fault diagnosis and logging
+
+The current low-power controller already exposes `error_count` and `first_fail_addr`. The next step is to inspect the existing comparison and testbench behaviour, then extend the controller with useful mismatch information such as expected data, observed data and an error bit mask.
+
+The intended diagnostic record is based on what the MBIST controller can actually observe. A data mismatch identifies a failing comparison and mismatching bit positions; it does not, by itself, identify the physical fault mechanism as SA0, SA1, STR or STF. The diagnostic design will preserve the March C- FSM, data isolation and periodic unmasking.
+
+### Stage 7 — Redundancy analysis and repair
+
+This stage is planned. It will build on the fault information produced by the MBIST test and investigate how detected faulty locations could be mapped to available redundant resources. No repair capability is claimed in the current implementation.
+
+### Stage 8 — Final comparison and documentation
+
+The final stage will consolidate verification evidence and compare the baseline and optimized implementations using the same test conditions and clearly defined metrics.
+
+## Tools
+
+- **HDL:** Verilog-2001
+- **Simulation:** Xilinx Vivado 2025.1
+- **Editor:** Visual Studio Code
+- **Version control:** Git and GitHub
+
+## Notes and limitations
+
+- The SRAM is a behavioural RTL model, not a physical memory macro.
+- STR and STF are behavioural blocked-transition models, not physical timing simulations.
+- Switching results are sampled RTL interface transition counts, not measured power.
+- The multi-fault result applies to the ten configured fault instances; it is not exhaustive fault coverage.
+- Stage 6 diagnosis/logging, Stage 7 repair and Stage 8 final comparison are not represented as completed features.
+
+---
+
+This README follows the implementation and simulation work currently present in the repository. As later stages are completed, I will update the design description, results and verification evidence to match the actual RTL.
+
+## Author
+
+Anushree Verma
