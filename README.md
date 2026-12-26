@@ -6,10 +6,6 @@ The design is being developed and verified in **Xilinx Vivado 2025.1**. The orig
 
 The current implementation has completed Stages 1–5. Fault diagnosis and logging is the next stage; redundancy analysis/repair and final comparative evaluation remain planned work.
 
-![MBIST architecture animation](docs/media/mbist_architecture.gif)
-
-The animation is a conceptual overview of the controller-to-memory test flow. It is not a captured Vivado waveform.
-
 ## Project layout
 
 The repository is split by design responsibility rather than by simulation stage.
