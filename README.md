@@ -101,7 +101,7 @@ flowchart TD
 
 ![March C- address sequence animation](docs/media/march_c_minus_sequence.gif)
 
-This is an illustrative view of the six March elements and address directions. The controller RTL remains the source of truth for cycle-by-cycle state transitions.
+This is an illustrative view of the six March elements on 16 one-bit words, including how a stuck-at-0 cell is caught. The controller RTL remains the source of truth for cycle-by-cycle state transitions.
 
 ## Fault modelling
 
