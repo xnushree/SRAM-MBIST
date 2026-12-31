@@ -353,6 +353,18 @@ Design notes are kept in `docs/design/`. The `docs/architecture/` folder is avai
 
 `mbist_bisr_top` runs March C-, logs each failing address with its failing bits and March elements, maps those addresses to spare words (8 by default) and runs March C- again. Details and limits are in the [design note](docs/design/diagnosis_repair_documentation.md).
 
+```mermaid
+flowchart LR
+    S([start]) --> C[Clear log]
+    C --> T1[March C- pass 1]
+    T1 -->|no mismatch| OK([pass])
+    T1 -->|mismatches, log fits| R[Enable spares]
+    T1 -->|log overflow| U([unrepairable])
+    R --> T2[March C- pass 2]
+    T2 -->|no mismatch| OKR([pass, repaired])
+    T2 -->|mismatch| U
+```
+
 | Case | Result |
 |---|---|
 | Ten-instance multi-fault memory, 8 spares | 8 addresses logged, repaired, retest passes |

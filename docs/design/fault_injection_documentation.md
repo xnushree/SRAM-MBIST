@@ -369,40 +369,27 @@ The `.wcfg` files preserve the waveform configurations used in Vivado 2025.1 for
 
 ## 6. Current Limitations
 
-The current implementation provides initial behavioral verification of SA0, SA1, STR and STF fault detection.
+The experiments in this document verify SA0, SA1, STR and STF detection with the four-pattern MBIST controller. The following limitations apply to the fault models:
 
-However, the following limitations remain:
-
-- Only selected configurations of the four supported fault types have been experimentally evaluated.
-- The current fault model modifies stored data during write operations; it does not implement a comprehensive physical SRAM defect model.
+- The fault models modify stored data during write operations; they do not implement a comprehensive physical SRAM defect model.
 - The STR and STF models represent blocked transitions during writes rather than a time-dependent physical transition delay.
-- Comprehensive automated fault coverage evaluation has not yet been performed.
-- Fault diagnosis and classification have not yet been implemented.
-- Redundancy repair using spare rows has not yet been implemented.
-- March-based testing has not yet been implemented.
-- Synthesis-based area, timing and power evaluation has not yet been performed.
+- Coverage is limited to these four fault types and does not include, for example, coupling or address-decoder faults.
+- A mismatch identifies the failing address and bits, not the physical fault type.
 
 The results must not be interpreted as complete SRAM fault coverage.
 
-## 7. Next Development Objectives
+## 7. Later Project Stages
 
-The planned development objectives include:
+Work that builds on these experiments:
 
-- Implementation of the March C- memory test algorithm.
-- Comparative evaluation of the existing four-pattern MBIST and March C- MBIST.
-- Development of a low-power MBIST architecture.
-- Automated fault evaluation and fault coverage calculation.
-- False-positive and false-negative evaluation.
-- Detection latency measurement.
-- Fault diagnosis and classification.
-- Redundancy repair using spare rows and address remapping.
-- Synthesis-based area and timing evaluation.
-- Switching activity analysis and power estimation.
+- March C- testing: [`march_c_minus_documentation.md`](march_c_minus_documentation.md)
+- Low-power data isolation and switching activity: [`low_power_mbist_documentation.md`](low_power_mbist_documentation.md)
+- Fault diagnosis, spare-word repair, a 160-case single-fault sweep, and area and timing synthesis: [`diagnosis_repair_documentation.md`](diagnosis_repair_documentation.md)
 
-The resulting measurements will provide the foundation for evaluating the effectiveness, hardware overhead and scalability of the proposed SRAM MBIST architecture.
+Dynamic power has not been measured.
 
 ---
 
-**Current implementation summary:** Four fault models (SA0, SA1, STR and STF) and one fault-free control experiment have been successfully verified using behavioral simulation in Xilinx Vivado 2025.1.
+**Summary of this document:** Four fault models (SA0, SA1, STR and STF) and one fault-free control experiment were verified using behavioral simulation in Xilinx Vivado 2025.1.
 
-**Note:** All numerical results in this document are based on recorded behavioral simulation outputs. No synthesis-based area, timing or power improvements are claimed at this point.
+**Note:** Numerical results in this document are based on recorded behavioral simulation outputs.

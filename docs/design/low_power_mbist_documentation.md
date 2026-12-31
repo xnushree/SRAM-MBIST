@@ -350,7 +350,7 @@ The low-power MBIST work now includes selective data isolation, controller-level
 
 The recorded fault-free results preserve 1280 reads, 1280 writes and 2560 total operations. The data-isolated implementation recorded 7710 sampled bit transitions, compared with 15870 for the original baseline. With periodic release enabled, the recorded total was 9054 transitions, still below the original baseline while higher than continuous data isolation.
 
-The earlier comprehensive fault-injection run detected all ten configured fault instances across eight addresses. That run predates periodic release; comprehensive fault verification of the latest periodic-release implementation remains to be completed.
+The comprehensive fault-injection test was rerun with periodic release enabled. It detected all ten configured fault instances across eight addresses, with 20 mismatches and 9106 sampled bit transitions (Section 7.6). This applies to the configured faults only and is not exhaustive fault coverage.
 
 No physical power measurement is claimed. The reported figures are sampled RTL interface bit-transition counts.
 
