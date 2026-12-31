@@ -1,0 +1,19 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys nextpnr-ice40
+      - run: ./scripts/run_sims.sh
+      - run: ./scripts/synth.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            simulation/logs/*.log
+            results/synthesis/summary.md

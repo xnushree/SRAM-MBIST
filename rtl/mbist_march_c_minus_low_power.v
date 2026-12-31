@@ -23,7 +23,12 @@ module mbist_march_c_minus_low_power #(
 
     // Fault monitoring
     output reg [10:0] error_count,
-    output reg [7:0] first_fail_addr
+    output reg [7:0] first_fail_addr,
+
+    // Diagnosis interface (valid during COMPARE states)
+    output wire cmp_valid,
+    output wire [7:0] cmp_expected,
+    output wire [2:0] cmp_element
 );
 
     // FSM states
@@ -67,6 +72,20 @@ module mbist_march_c_minus_low_power #(
     reg unmask_pending;
 
     assign addr = address;
+
+    // Observation-only signals for the diagnosis logic.
+    assign cmp_valid = (state == M1_COMPARE) || (state == M2_COMPARE) ||
+                       (state == M3_COMPARE) || (state == M4_COMPARE) ||
+                       (state == M5_COMPARE);
+
+    assign cmp_expected = ((state == M2_COMPARE) || (state == M4_COMPARE))
+                          ? 8'hFF : 8'h00;
+
+    assign cmp_element = (state == M1_COMPARE) ? 3'd1 :
+                         (state == M2_COMPARE) ? 3'd2 :
+                         (state == M3_COMPARE) ? 3'd3 :
+                         (state == M4_COMPARE) ? 3'd4 :
+                         (state == M5_COMPARE) ? 3'd5 : 3'd0;
 
     // Periodic data-bus release.
     // din_hold always retains the March write data. During an active
