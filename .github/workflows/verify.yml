@@ -17,3 +17,10 @@ jobs:
           path: |
             simulation/logs/*.log
             results/synthesis/summary.md
+      - name: Print logs
+        if: always()
+        run: |
+          for f in simulation/logs/*.log results/synthesis/summary.md; do
+            [ -f "$f" ] || continue
+            echo "<<<<< $f"; cat "$f"; echo ">>>>>"
+          done
