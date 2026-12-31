@@ -15,7 +15,7 @@ run() {                      # name, testbench file, extra iverilog options
     if iverilog -g2005 -s "$top" "$@" -o "build/$name.vvp" $SRC "$tb" >"$out" 2>&1 &&
        vvp -n "build/$name.vvp" >>"$out" 2>&1 &&
        grep -Eq '(FINAL RESULT|TEST|TEST STATUS): *PASS|ALL TESTS PASSED' "$out" &&
-       ! grep -Eq '(FINAL RESULT|TEST|TEST STATUS): *FAIL|^FAIL:|^ERROR|CHECK FAILED' "$out"; then
+       ! grep -Eq '(FINAL RESULT|TEST|TEST STATUS): *FAIL|^FAIL:|^ERROR:|CHECK FAILED|TESTS FAILED|DETECTION FAILED' "$out"; then
         echo "PASS  $name"
     else
         echo "FAIL  $name"; tail -30 "$out"; failed=1
