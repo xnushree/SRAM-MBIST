@@ -63,7 +63,7 @@ module tb_mbist_bisr;
     endtask
 
     initial begin
-        // Expected log order follows first detection during March C-.
+        // Expected faulty addresses and failing bits.
         exp_addr[0] = 42;  exp_syn[0] = 8'h01;
         exp_addr[1] = 50;  exp_syn[1] = 8'h01;
         exp_addr[2] = 100; exp_syn[2] = 8'h03;
