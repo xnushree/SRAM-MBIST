@@ -1,0 +1,22 @@
+
+========================================
+ MARCH C- BASELINE SWITCHING ACTIVITY
+========================================
+READ OPERATIONS  = 1280
+WRITE OPERATIONS = 1280
+TOTAL OPERATIONS = 2560
+----------------------------------------
+ADDRESS TRANSITIONS = 3036
+DIN TRANSITIONS     = 8192
+DOUT TRANSITIONS    = 32
+WE TRANSITIONS      = 2050
+RE TRANSITIONS      = 2560
+----------------------------------------
+TOTAL BIT TRANSITIONS = 15870
+----------------------------------------
+ERROR COUNT = 0
+DONE = 1
+FAIL = 0
+BASELINE SWITCHING TEST: PASS
+========================================
+verification/testbenches/tb_mbist_switching_baseline.v:268: $finish called at 38467000 (1ps)

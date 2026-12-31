@@ -1,0 +1,22 @@
+
+========================================
+ LOW-POWER MARCH C- RESULTS
+========================================
+READ OPERATIONS  = 1280
+WRITE OPERATIONS = 1280
+TOTAL OPERATIONS = 2560
+----------------------------------------
+ADDRESS TRANSITIONS = 3036
+DIN TRANSITIONS     = 1376
+DOUT TRANSITIONS    = 32
+WE TRANSITIONS      = 2050
+RE TRANSITIONS      = 2560
+----------------------------------------
+TOTAL BIT TRANSITIONS = 9054
+----------------------------------------
+ERROR COUNT = 0
+DONE = 1
+FAIL = 0
+LOW-POWER FAULT-FREE TEST: PASS
+========================================
+verification/testbenches/tb_mbist_march_c_minus_low_power.v:254: $finish called at 38467000 (1ps)

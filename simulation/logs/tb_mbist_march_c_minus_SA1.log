@@ -1,0 +1,19 @@
+----------------------------------------
+    MARCH C- SA1 FAULT RESULTS
+----------------------------------------
+Fault Type          = SA1
+Fault Address       = 42
+Fault Bit           = 0
+Reads               = 1280
+Writes              = 1280
+Total Operations    = 2560
+Error Count         = 3
+Testbench Mismatches= 3
+Unique Fault Addresses = 1
+First Fault Address = 42
+DONE = 1
+FAIL = 1
+----------------------------------------
+MARCH C- SA1 FAULT TEST: PASS
+----------------------------------------
+verification/testbenches/tb_mbist_march_c_minus_SA1.v:190: $finish called at 38476000 (1ps)

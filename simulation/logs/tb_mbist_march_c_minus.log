@@ -1,0 +1,16 @@
+----------------------------------------
+       MARCH C- SIMULATION RESULTS
+----------------------------------------
+Reads             = 1280
+Writes            = 1280
+Total Operations  = 2560
+Error Count       = 0
+Testbench Mismatches = 0
+Unique Fault Addresses = 0
+First Fault Address = 0
+DONE = 1
+FAIL = 0
+----------------------------------------
+MARCH C- FAULT-FREE TEST: PASS
+----------------------------------------
+verification/testbenches/tb_mbist_march_c_minus.v:176: $finish called at 38476000 (1ps)

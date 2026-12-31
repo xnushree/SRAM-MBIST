@@ -1,0 +1,18 @@
+====================================
+     SRAM STR FAULT INJECTION TEST
+====================================
+------------------------------------
+Fault Type    : SLOW-TO-RISE
+Fault Address : 42
+Fault Bit     : 0
+Expected Data : ff
+Actual Data   : fe
+MBIST STATUS  : FAIL
+STR FAULT DETECTED SUCCESSFULLY
+------------------------------------
+Total Writes  : 299
+Total Reads   : 299
+Test Cycles   : 1197
+FINAL RESULT: PASS
+====================================
+verification/testbenches/tb_mbist_fault_STR.v:130: $finish called at 12026000 (1ps)

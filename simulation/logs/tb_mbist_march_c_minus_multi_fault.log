@@ -1,0 +1,50 @@
+========================================
+ MARCH C- MULTI-FAULT TEST
+ Ten simultaneous fault instances
+========================================
+MISMATCH: Address=100 Expected=00 Actual=02 Mask=02
+MISMATCH: Address=128 Expected=00 Actual=01 Mask=01
+MISMATCH: Address=42 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=50 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=100 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=150 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=173 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=224 Expected=00 Actual=01 Mask=01
+MISMATCH: Address=200 Expected=00 Actual=24 Mask=24
+MISMATCH: Address=128 Expected=00 Actual=01 Mask=01
+MISMATCH: Address=100 Expected=00 Actual=02 Mask=02
+MISMATCH: Address=173 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=150 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=100 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=50 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=42 Expected=ff Actual=fe Mask=01
+MISMATCH: Address=100 Expected=00 Actual=02 Mask=02
+MISMATCH: Address=128 Expected=00 Actual=01 Mask=01
+MISMATCH: Address=200 Expected=00 Actual=24 Mask=24
+MISMATCH: Address=224 Expected=00 Actual=01 Mask=01
+
+========== FINAL RESULTS ==========
+Reads              : 1280
+Writes             : 1280
+Total operations   : 2560
+Mismatches         : 20
+Unique addresses   : 8
+Controller errors  : 20
+First fail address : 100
+DONE               : 1
+FAIL               : 1
+
+========== ADDRESS CHECK ==========
+Address 42  detected bits: 01
+Address 50  detected bits: 01
+Address 100 detected bits: 03
+Address 128 detected bits: 01
+Address 150 detected bits: 01
+Address 173 detected bits: 01
+Address 200 detected bits: 24
+Address 224 detected bits: 01
+
+========== VERIFICATION ==========
+MULTI-FAULT TEST: PASS
+========================================
+verification/testbenches/tb_mbist_march_c_minus_multi_fault.v:253: $finish called at 38460000 (1ps)

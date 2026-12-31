@@ -1,0 +1,8 @@
+NUM_SPARES=4 FAULTS=1
+pass=0 repaired=0 unrepairable=1 logged=4
+LOG 0: address=100 syndrome=03 elements(M5..M1)=11111
+LOG 1: address=128 syndrome=01 elements(M5..M1)=10101
+LOG 2: address=42 syndrome=01 elements(M5..M1)=01010
+LOG 3: address=50 syndrome=01 elements(M5..M1)=01010
+BISR TEST: PASS
+verification/testbenches/tb_mbist_bisr.v:146: $finish called at 38494000 (1ps)

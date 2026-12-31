@@ -1,0 +1,18 @@
+====================================
+     SRAM STF FAULT INJECTION TEST
+====================================
+------------------------------------
+Fault Type    : SLOW-TO-FALL
+Fault Address : 42
+Fault Bit     : 0
+Expected Data : aa
+Actual Data   : ab
+MBIST STATUS  : FAIL
+STF FAULT DETECTED SUCCESSFULLY
+------------------------------------
+Total Writes  : 555
+Total Reads   : 555
+Test Cycles   : 2222
+FINAL RESULT: PASS
+====================================
+verification/testbenches/tb_mbist_fault_STF.v:136: $finish called at 22276000 (1ps)

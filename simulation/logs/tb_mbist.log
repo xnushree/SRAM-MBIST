@@ -1,0 +1,22 @@
+====================================
+     MULTI-PATTERN SRAM MBIST
+====================================
+MBIST started.
+------------------------------------
+MBIST completed.
+Checking operation counts...
+Total writes: 1024
+Total reads : 1024
+Pattern 00 writes: 256
+Pattern FF writes: 256
+Pattern AA writes: 256
+Pattern 55 writes: 256
+------------------------------------
+Checking all 256 SRAM locations...
+------------------------------------
+All 256 SRAM locations verified.
+All four patterns completed.
+MBIST STATUS: PASS
+FINAL RESULT: PASS
+====================================
+verification/testbenches/tb_mbist.v:239: $finish called at 41066000 (1ps)

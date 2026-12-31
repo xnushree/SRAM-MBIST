@@ -1,0 +1,4 @@
+NUM_SPARES=8 FAULTS=0
+pass=1 repaired=0 unrepairable=0 logged=0
+BISR TEST: PASS
+verification/testbenches/tb_mbist_bisr.v:146: $finish called at 69250000 (1ps)

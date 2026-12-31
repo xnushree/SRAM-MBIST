@@ -1,0 +1,23 @@
+====================================
+     SRAM FAULT INJECTION TEST
+====================================
+Fault Type    : STUCK-AT-0
+Fault Address : 42
+Fault Bit     : 0
+MBIST started.
+------------------------------------
+MBIST STATUS : FAIL
+Fault successfully detected!
+------------------------------------
+Fault Address : 42
+Expected Data : ff
+Actual Data   : fe
+------------------------------------
+Total Writes  : 299
+Total Reads   : 299
+Test Cycles   : 1197
+------------------------------------
+FINAL RESULT: PASS
+SA0 detection verified.
+====================================
+verification/testbenches/tb_mbist_fault.v:190: $finish called at 12026000 (1ps)

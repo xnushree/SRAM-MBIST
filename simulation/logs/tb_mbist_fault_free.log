@@ -1,0 +1,21 @@
+====================================
+     FAULT-FREE SRAM MBIST TEST
+====================================
+Fault Injection : DISABLED
+Memory Size     : 256 x 8
+Test Patterns   : 00, FF, AA, 55
+MBIST started.
+------------------------------------
+MBIST completed successfully.
+Total Writes : 1024
+Total Reads  : 1024
+Test Cycles  : 4101
+------------------------------------
+Checking all SRAM locations...
+------------------------------------
+All 256 locations verified.
+No false-positive failure detected.
+MBIST STATUS: PASS
+FINAL RESULT: PASS
+====================================
+verification/testbenches/tb_mbist_fault_free.v:217: $finish called at 41066000 (1ps)

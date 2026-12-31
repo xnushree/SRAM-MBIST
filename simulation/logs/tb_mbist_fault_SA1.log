@@ -1,0 +1,23 @@
+====================================
+     SRAM SA1 FAULT INJECTION TEST
+====================================
+Fault Type    : STUCK-AT-1
+Fault Address : 42
+Fault Bit     : 0
+MBIST started.
+------------------------------------
+MBIST STATUS : FAIL
+SA1 fault successfully detected!
+------------------------------------
+Fault Address : 42
+Expected Data : 00
+Actual Data   : 01
+------------------------------------
+Total Writes  : 43
+Total Reads   : 43
+Test Cycles   : 172
+------------------------------------
+FINAL RESULT: PASS
+SA1 detection verified.
+====================================
+verification/testbenches/tb_mbist_fault_SA1.v:151: $finish called at 1776000 (1ps)

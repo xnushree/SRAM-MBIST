@@ -1,0 +1,50 @@
+
+================================================
+ LOW-POWER MARCH C- COMPREHENSIVE FAULT REPORT
+================================================
+
+INDIVIDUAL FAULT INSTANCE RESULTS
+Address 42 | Bit 0 | SA0 | DETECTED
+Address 128 | Bit 0 | SA1 | DETECTED
+Address 173 | Bit 0 | STR | DETECTED
+Address 224 | Bit 0 | STF | DETECTED
+Address 100 | Bit 0 | SA0 | DETECTED
+Address 100 | Bit 1 | SA1 | DETECTED
+Address 50 | Bit 0 | SA0 | DETECTED
+Address 150 | Bit 0 | SA0 | DETECTED
+Address 200 | Bit 2 | STF | DETECTED
+Address 200 | Bit 5 | STF | DETECTED
+
+FAULTY ADDRESS SUMMARY
+Address 42 : 1 mismatching bit(s)
+Address 50 : 1 mismatching bit(s)
+Address 100 : 2 mismatching bit(s)
+Address 128 : 1 mismatching bit(s)
+Address 150 : 1 mismatching bit(s)
+Address 173 : 1 mismatching bit(s)
+Address 200 : 2 mismatching bit(s)
+Address 224 : 1 mismatching bit(s)
+
+INJECTED FAULT INSTANCES : 10
+DETECTED FAULT INSTANCES : 10
+DETECTED FAULTY ADDRESSES: 8
+
+READ OPERATIONS          : 1280
+WRITE OPERATIONS         : 1280
+TOTAL OPERATIONS         : 2560
+CONTROLLER ERROR COUNT   : 20
+TESTBENCH MISMATCH COUNT : 20
+FIRST FAIL ADDRESS       : 100
+
+ADDRESS TRANSITIONS      : 3036
+DIN TRANSITIONS          : 1376
+DOUT TRANSITIONS         : 84
+WE TRANSITIONS           : 2050
+RE TRANSITIONS           : 2560
+TOTAL BIT TRANSITIONS    : 9106
+
+DONE                     : 1
+FAIL                     : 1
+COMPREHENSIVE TEST STATUS: PASS
+================================================
+verification/testbenches/tb_mbist_march_c_minus_low_power_fault.v:428: $finish called at 38455000 (1ps)

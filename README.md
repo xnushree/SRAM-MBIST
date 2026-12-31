@@ -1,10 +1,10 @@
 # SRAM MBIST — Design and Verification of an Advanced SRAM MBIST Architecture
 
-A Verilog-2001 implementation and simulation study of a **256 × 8 SRAM Memory Built-In Self-Test (MBIST)** architecture. The project covers SRAM functional verification, MBIST control, March C- testing, behavioural fault injection, and a low-power test-data isolation technique with periodic unmasking.
+A Verilog-2001 implementation and simulation study of a **256 × 8 SRAM Memory Built-In Self-Test (MBIST)** architecture. The project covers SRAM functional verification, MBIST control, March C- testing, behavioural fault injection, low-power test-data isolation with periodic unmasking, fault diagnosis and spare-word repair.
 
 The design is being developed and verified in **Xilinx Vivado 2025.1**. The original March C- controller is retained as a reference implementation, while the low-power controller is maintained separately so that its behaviour and switching activity can be compared against the baseline.
 
-The current implementation has completed Stages 1–5. Fault diagnosis and logging is the next stage; redundancy analysis/repair and final comparative evaluation remain planned work.
+All eight stages are implemented. Stages 6–8 (diagnosis, repair and final comparison) are verified with Icarus Verilog and Yosys on GitHub Actions, not yet in Vivado.
 
 ## Project layout
 
@@ -23,6 +23,7 @@ The main design documentation currently includes:
 - [`docs/design/march_c_minus_documentation.md`](docs/design/march_c_minus_documentation.md)
 - [`docs/design/fault_injection_documentation.md`](docs/design/fault_injection_documentation.md)
 - [`docs/design/low_power_mbist_documentation.md`](docs/design/low_power_mbist_documentation.md)
+- [`docs/design/diagnosis_repair_documentation.md`](docs/design/diagnosis_repair_documentation.md)
 
 ## Memory and test architecture
 
@@ -36,6 +37,9 @@ The main RTL files are:
 | [`rtl/mbist_controller.v`](rtl/mbist_controller.v) | Basic MBIST controller. |
 | [`rtl/mbist_march_c_minus.v`](rtl/mbist_march_c_minus.v) | Original March C- controller. |
 | [`rtl/mbist_march_c_minus_low_power.v`](rtl/mbist_march_c_minus_low_power.v) | March C- controller with data isolation, periodic unmasking and RTL activity counters. |
+| [`rtl/mbist_fault_log.v`](rtl/mbist_fault_log.v) | Fault diagnosis log and redundancy analysis. |
+| [`rtl/mbist_spare_repair.v`](rtl/mbist_spare_repair.v) | Spare words and address remapping. |
+| [`rtl/mbist_bisr_top.v`](rtl/mbist_bisr_top.v) | Test, repair and retest top level. |
 
 The overall signal path is:
 
@@ -289,12 +293,19 @@ The repository contains testbenches for the SRAM, basic MBIST, individual fault 
 | `tb_mbist_march_c_minus_SA0.v` / `tb_mbist_march_c_minus_SA1.v` | March C- stuck-at scenarios |
 | `tb_mbist_march_c_minus_STR.v` / `tb_mbist_march_c_minus_STF.v` | March C- transition-fault scenarios |
 | `tb_mbist_switching_baseline.v` | Original March C- activity baseline |
+| `tb_mbist_bisr.v` | Diagnosis, repair and retest (multi-fault, fault-free, too few spares) |
+| `tb_mbist_bisr_single_fault.v` | Single-fault sweep for the self-repair design |
 
 The testbench inventory identifies the available verification sources. Individual outcomes should be taken from their simulation output and saved evidence rather than inferred from the filename.
 
 ## Running simulations
 
-The project is simulated in Xilinx Vivado 2025.1.
+Stages 1–5 were simulated in Xilinx Vivado 2025.1. All testbenches can also be run with Icarus Verilog:
+
+```bash
+./scripts/run_sims.sh   # simulations; logs in simulation/logs/
+./scripts/synth.sh      # area and timing; needs yosys and nextpnr-ice40
+```
 
 For a typical run:
 
@@ -334,23 +345,33 @@ Design notes are kept in `docs/design/`. The `docs/architecture/` folder is avai
 | 3 | Fault modelling and detection | Complete |
 | 4 | March C- implementation and verification | Complete |
 | 5 | Low-power MBIST optimization | Complete |
-| 6 | Fault diagnosis and logging | In progress |
-| 7 | Redundancy analysis and repair | Planned |
-| 8 | Final comparison, verification and documentation | Planned |
+| 6 | Fault diagnosis and logging | Complete |
+| 7 | Redundancy analysis and repair | Complete |
+| 8 | Final comparison, verification and documentation | Complete |
 
-### Stage 6 — Fault diagnosis and logging
+## Diagnosis and repair
 
-The current low-power controller already exposes `error_count` and `first_fail_addr`. The next step is to inspect the existing comparison and testbench behaviour, then extend the controller with useful mismatch information such as expected data, observed data and an error bit mask.
+`mbist_bisr_top` runs March C-, logs each failing address with its failing bits and March elements, maps those addresses to spare words (8 by default) and runs March C- again. Details and limits are in the [design note](docs/design/diagnosis_repair_documentation.md).
 
-The intended diagnostic record is based on what the MBIST controller can actually observe. A data mismatch identifies a failing comparison and mismatching bit positions; it does not, by itself, identify the physical fault mechanism as SA0, SA1, STR or STF. The diagnostic design will preserve the March C- FSM, data isolation and periodic unmasking.
+| Case | Result |
+|---|---|
+| Ten-instance multi-fault memory, 8 spares | 8 addresses logged, repaired, retest passes |
+| Same memory, 4 spares | Reported unrepairable |
+| Fault-free memory | Passes, log empty |
+| Single-fault sweep (SA0/SA1/STR/STF) | 160 / 160 detected, diagnosed and repaired |
 
-### Stage 7 — Redundancy analysis and repair
+## Area and timing
 
-This stage is planned. It will build on the fault information produced by the MBIST test and investigate how detected faulty locations could be mapped to available redundant resources. No repair capability is claimed in the current implementation.
+| Design | xc7 LUTs | xc7 FFs | iCE40 LUT4 | iCE40 FFs | iCE40 carry | Fmax (MHz) |
+|---|---:|---:|---:|---:|---:|---:|
+| Four-pattern baseline | 36 | 14 | 38 | 14 | 6 | 154.8 |
+| March C- | 67 | 37 | 129 | 37 | 21 | 121.5 |
+| Low-power March C- | 111 | 71 | 241 | 71 | 75 | 127.4 |
+| BIST + diagnosis + repair (8 spares) | 685 | 337 | 725 | 318 | 72 | 80.0 |
 
-### Stage 8 — Final comparison and documentation
+Fmax is the post-place-and-route register-to-register estimate for an iCE40 HX8K (seed 1). Paths through the external SRAM are not included.
 
-The final stage will consolidate verification evidence and compare the baseline and optimized implementations using the same test conditions and clearly defined metrics.
+The low-power controller lowers sampled interface transitions by 42.94% but needs more logic than plain March C-. The transition count excludes switching inside that extra logic, so it does not show a total power saving.
 
 ## Tools
 
@@ -365,11 +386,12 @@ The final stage will consolidate verification evidence and compare the baseline 
 - STR and STF are behavioural blocked-transition models, not physical timing simulations.
 - Switching results are sampled RTL interface transition counts, not measured power.
 - The multi-fault result applies to the ten configured fault instances; it is not exhaustive fault coverage.
-- Stage 6 diagnosis/logging, Stage 7 repair and Stage 8 final comparison are not represented as completed features.
+- Repair is word-level and volatile; it is rebuilt by each self-test run.
+- Area and timing are FPGA synthesis estimates, not ASIC results. Dynamic power was not measured.
 
 ---
 
-This README follows the implementation and simulation work currently present in the repository. As later stages are completed, I will update the design description, results and verification evidence to match the actual RTL.
+This README follows the implementation and verification work present in the repository.
 
 ## Author
 
